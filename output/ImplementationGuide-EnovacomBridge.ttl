@@ -21,7 +21,7 @@
   fhir:name [ fhir:v "EnovacomBridgeIG"] ; # 
   fhir:title [ fhir:v "Guide D'implementation Bridge"] ; # 
   fhir:status [ fhir:v "draft"] ; # 
-  fhir:date [ fhir:v "2026-10-15T08:29:54+02:00"^^xsd:dateTime] ; # 
+  fhir:date [ fhir:v "2026-12-22T11:19:35+01:00"^^xsd:dateTime] ; # 
   fhir:publisher [ fhir:v "Enovacom"] ; # 
   fhir:contact ( [
      fhir:name [ fhir:v "Enovacom" ] ;
@@ -51,7 +51,7 @@
        fhir:l <http://terminology.hl7.org/ImplementationGuide/hl7.terminology>
      ] ;
      fhir:packageId [ fhir:v "hl7.terminology.r4" ] ;
-     fhir:version [ fhir:v "7.4.0" ]
+     fhir:version [ fhir:v "7.5.0" ]
   ] [
      fhir:id [ fhir:v "hl7ext" ] ;
      fhir:extension ( [
@@ -69,7 +69,7 @@
        fhir:l <http://hl7.org/fhir/extensions/ImplementationGuide/hl7.fhir.uv.extensions>
      ] ;
      fhir:packageId [ fhir:v "hl7.fhir.uv.extensions.r4" ] ;
-     fhir:version [ fhir:v "5.3.0" ]
+     fhir:version [ fhir:v "5.4.1" ]
   ] [
      fhir:id [ fhir:v "hl7_fhir_fr_core" ] ;
      fhir:uri [
@@ -1753,6 +1753,25 @@
            ] ;
            fhir:value [
              a fhir:Url ;
+             fhir:v "modeleEditeurPostJSONCR.html"^^xsd:anyURI ;
+             fhir:l fhir:modeleEditeurPostJSONCR.html
+           ]
+         ] ) ;
+         fhir:name [
+           a fhir:Url ;
+           fhir:v "modeleEditeurPostJSONCR.html"^^xsd:anyURI ;
+           fhir:l fhir:modeleEditeurPostJSONCR.html
+         ] ;
+         fhir:title [ fhir:v "Modèle Editeur Post comptes rendus" ] ;
+         fhir:generation [ fhir:v "markdown" ]
+       ] [
+         fhir:extension ( [
+           fhir:url [
+             fhir:v "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name"^^xsd:anyURI ;
+             fhir:l <http://hl7.org/fhir/tools/StructureDefinition/ig-page-name>
+           ] ;
+           fhir:value [
+             a fhir:Url ;
              fhir:v "modeleEtab.html"^^xsd:anyURI ;
              fhir:l fhir:modeleEtab.html
            ]
@@ -1782,6 +1801,25 @@
            fhir:l fhir:modeleEtabGetAndDeleteActe.html
          ] ;
          fhir:title [ fhir:v "Modèle Etablissement Get actes" ] ;
+         fhir:generation [ fhir:v "markdown" ]
+       ] [
+         fhir:extension ( [
+           fhir:url [
+             fhir:v "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name"^^xsd:anyURI ;
+             fhir:l <http://hl7.org/fhir/tools/StructureDefinition/ig-page-name>
+           ] ;
+           fhir:value [
+             a fhir:Url ;
+             fhir:v "modeleEtabGetAndDeleteCR.html"^^xsd:anyURI ;
+             fhir:l fhir:modeleEtabGetAndDeleteCR.html
+           ]
+         ] ) ;
+         fhir:name [
+           a fhir:Url ;
+           fhir:v "modeleEtabGetAndDeleteCR.html"^^xsd:anyURI ;
+           fhir:l fhir:modeleEtabGetAndDeleteCR.html
+         ] ;
+         fhir:title [ fhir:v "Modèle Etablissement Get comptes rendus" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
