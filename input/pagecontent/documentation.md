@@ -1,9 +1,8 @@
-Lers informations d'identité et de séjours transites en milieu hospitalié via des messages de type HL7v2.
-
+Les informations d'identité et de séjours transitent en milieu hospitalier via des messages de type HL7v2.
 
 Nous proposons dans ce guide des profils, basés sur Fr Core v2.1.0, permettant de modéliser la partie Identité, Mouvement, Séjour et Rendez-vous et de se rapprocher des éléments transportés en HL7v2 (profil PAM) dans les messages de type ADT.
 
-Le mapping HL7v2 vers FHIR a été entièrement revu pour s'adapter au plus proche des messages tels qu'ils sont définis dans les extensions française du profil IHE PAM v2.11.1.
+Le mapping HL7v2 vers FHIR a été entièrement revu pour s'adapter au plus proche des messages tels qu'ils sont définis dans les extensions françaises du profil IHE PAM v2.11.1.
 
 ### Détail des ressources 
 
@@ -11,9 +10,9 @@ Voici la liste des ressources utilisées :
 
 *  **Encounter** : ressource modélisant la venue/visite.
 
-*  **EpisodeOfCare** : ressource utilisée pour relier les venues du patient. Il arrive souvent que l'identifiant du dossier administratif soit le même que l'identifiant de la venue. Ces 2 élements sont parfois même confondus. Mais il peut arriver que ces notions soient différentes. L'identifiant métier du dossier administratif est typé NDA alors que l'identifiant métier de la venue est typé IEP.
+*  **EpisodeOfCare** : ressource utilisée pour relier les venues du patient. Il arrive souvent que l'identifiant du dossier administratif soit le même que l'identifiant de la venue. Ces deux éléments sont parfois même confondus. Mais il peut arriver que ces notions soient différentes. L'identifiant métier du dossier administratif est typé NDA alors que l'identifiant métier de la venue est typé IEP.
 
-*  **Practitioner** : ressource utilisée pour représenter le médecin responsable de la venue du patient (médecin identifié comme *Attending Doctor* **AT** dans le messages ADT HL7v2). Cette ressource est également utilisée pour représenter le médecin en charge de la réalisation d'un acte associé à un rendez-vous.
+*  **Practitioner** : ressource utilisée pour représenter le médecin responsable de la venue du patient (médecin identifié comme *Attending Doctor* **AT** dans les messages ADT HL7v2). Cette ressource est également utilisée pour représenter le médecin en charge de la réalisation d'un acte associé à un rendez-vous.
 
 *  **Patient** : ressource utilisée pour représenter le patient lié à la venue.
 
@@ -29,12 +28,12 @@ Voici la liste des ressources utilisées :
 | PV1-3.3 | Lit |
 {: .my-ig-table}
 
-* 🏥 **Organization** : ressource utilisée pour représenter l'établissement. On y retrouve les information des FINESS, type d'établissement etc... 
+* 🏥 **Organization** : ressource utilisée pour représenter l'établissement. On y retrouve les informations des FINESS, type d'établissement etc... 
 Les ressources de type Patient, Encounter, EpisodeOfCare possèdent un lien de type référence vers la ressource de type Organization.
 
 ### Modélisation FHIR venue/mouvements générale
 
-Cette modélisation globale indique  liens réalisés entre les différentes ressources retenues (référence). 
+Cette modélisation globale indique les liens réalisés entre les différentes ressources retenues (référence). 
 
 <div style="text-align: center;">
     {% include BridgeFHIR.svg %}

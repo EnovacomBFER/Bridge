@@ -1,39 +1,57 @@
-# Modèle Etablissement Get comptes rendus - Guide D'implementation Bridge v1.1.0
+# Récupération des comptes rendus - Guide D'implementation Bridge v1.1.0
 
 * [**Table of Contents**](toc.md)
-* **Modèle Etablissement Get comptes rendus**
+* **Récupération des comptes rendus**
 
-## Modèle Etablissement Get comptes rendus
+## Récupération des comptes rendus
 
-La section ci-dessous explique comment un établissement peut récupérer les fichiers comptes rendus en format HL7 MDM via l'API Bridge. Vous y trouverez les étapes et les modalités pour récupérer ces messages conformément aux standards HL7, afin d'assurer une communication efficace et conforme avec le système cible.
+Ce service permet à un établissement de récupérer les comptes rendus au format HL7 MDM T02 (version 2.6).
 
-La récupération d'un message HL7 MDM et sa suppression libère l'accès au message suivant. Ce processus est à répéter jusqu'à obtention de la totalité des fichiers.
+Le compte rendu est mis à disposition de deux établissements : le **demandeur** et l'**exécutant**. Chacun récupère et supprime son propre exemplaire. Pour l'exécutant, la mise à disposition est précédée d'un échange de messages SIU avec Bridge.
 
-## Récupération d'un message HL7 MDM
+**Parcours du compte rendu :**
 
-**Endpoint :** GET /eai/request/BRIDGE/ETABLISSEMENT/CR
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#D1E0D7', 'actorBorder': '#003F3A', 'actorTextColor': '#003F3A', 'actorLineColor': '#003F3A', 'signalColor': '#003F3A', 'signalTextColor': '#222222', 'labelBoxBkgColor': '#D1E0D7', 'labelBoxBorderColor': '#003F3A', 'labelTextColor': '#003F3A', 'loopTextColor': '#003F3A'}}}%% sequenceDiagram participant B as Bridge participant D as Établissement demandeur participant X as Établissement exécutant B->>B: Met à disposition le compte rendu du demandeur D->>B: Récupère le compte rendu (GET) B-->>D: Compte rendu (HL7 MDM) D->>B: Supprime le compte rendu (DELETE) B->>X: Envoie un message SIU S12 X-->>B: Répond par un message SIU S14 B->>B: Met à disposition le compte rendu de l'exécutant X->>B: Récupère le compte rendu (GET) B-->>X: Compte rendu (HL7 MDM) X->>B: Supprime le compte rendu (DELETE)
 
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR
+La récupération s'effectue message par message :
 
-**Paramètres :**
+1. récupérer le message disponible ;
+1. le supprimer, ce qui libère l'accès au message suivant ;
+1. recommencer jusqu'à ce qu'il n'y ait plus de message.
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| finess | Finess géographique de l'établissement émetteur | Texte | ✅ |
+### Récupération d'un message HL7 MDM
 
-**Exemple de requête :**
+#### Récapitulatif
+
+| | |
+| :--- | :--- |
+| Méthode | `GET` |
+| Endpoint | `/eai/request/BRIDGE/ETABLISSEMENT/CR` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR` |
+| Format | HL7 MDM, dans une enveloppe XML |
+| Authentification | [Certificat client TLS](authentification.md) |
+
+#### En-têtes HTTP
+
+| | | |
+| :--- | :--- | :--- |
+| `finess` | FINESS géographique de l'établissement qui récupère les messages | ✅ |
+
+#### Exemple de requête
 
 ```
-    curl -X GET https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR \
+curl -X GET "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR" \
   -H "finess: 830000000" \
-  --cert /chemin/vers/certificat.pem \
-  --key /chemin/vers/cle_privee.pem \
-  --cacert /chemin/vers/ca_certificat.pem
-
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem
 
 ```
 
-**Exemple de retour si un fichier est présent (format XML) :**
+#### Réponse
+
+**Un message est présent (format XML) :**
 
 ```
 <?xml version="1.0" encoding="UTF-8"?>
@@ -57,10 +75,9 @@ La récupération d'un message HL7 MDM et sa suppression libère l'accès au mes
 	</rows>
 </enovacomMessage>
 
-
 ```
 
-**Exemple de retour si plus aucun fichier présent (format XML) :**
+**Plus aucun message présent (format XML) :**
 
 ```
 <?xml version="1.0" encoding="UTF-8"?>
@@ -76,34 +93,43 @@ La récupération d'un message HL7 MDM et sa suppression libère l'accès au mes
 	</rows>
 </enovacomMessage>
 
-
 ```
 
-## Suppression d'un message HL7 MDM
+### Suppression d'un message HL7 MDM
 
-**Endpoint :** DELETE /eai/request/BRIDGE/ETABLISSEMENT/CR/NomDuFichier
+#### Récapitulatif
 
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR/NomDuFichier
+| | |
+| :--- | :--- |
+| Méthode | `DELETE` |
+| Endpoint | `/eai/request/BRIDGE/ETABLISSEMENT/CR/NomDuFichier` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR/NomDuFichier` |
+| Format | XML (réponse) |
+| Authentification | [Certificat client TLS](authentification.md) |
 
-**Paramètres :**
+`NomDuFichier` est le nom indiqué dans l'élément `Content-disposition` de la réponse de récupération.
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| finess | Finess géographique de l'établissement émetteur | Texte | ✅ |
+#### En-têtes HTTP
 
-**Exemple de requête :**
+| | | |
+| :--- | :--- | :--- |
+| `finess` | FINESS géographique de l'établissement qui récupère les messages | ✅ |
+
+#### Exemple de requête
 
 ```
-    curl -X DELETE https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR/NomDuFichier \
+curl -X DELETE "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR/NomDuFichier" \
   -H "finess: 830000000" \
-  --cert /chemin/vers/certificat.pem \
-  --key /chemin/vers/cle_privee.pem \
-  --cacert /chemin/vers/ca_certificat.pem
-
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem
 
 ```
 
-**Exemple de retour si fichier supprimé (format XML) :**
+#### Réponse
+
+**Message supprimé (format XML) :**
 
 ```
 <?xml version="1.0" encoding="UTF-8"?>
@@ -120,10 +146,9 @@ La récupération d'un message HL7 MDM et sa suppression libère l'accès au mes
 	</rows>
 </enovacomMessage>
 
-
 ```
 
-**Exemple de retour si fichier déjà supprimé (format XML) :**
+**Message déjà supprimé (format XML) :**
 
 ```
 <?xml version="1.0" encoding="UTF-8"?>
@@ -139,6 +164,9 @@ La récupération d'un message HL7 MDM et sa suppression libère l'accès au mes
 	</rows>
 </enovacomMessage>
 
-
 ```
+
+### Règles communes
+
+Les certificats, l'en-tête `finess` et les codes de retour sont décrits dans la page [Authentification et règles communes](authentification.md).
 

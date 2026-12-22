@@ -21,7 +21,7 @@
   fhir:name [ fhir:v "EnovacomBridgeIG"] ; # 
   fhir:title [ fhir:v "Guide D'implementation Bridge"] ; # 
   fhir:status [ fhir:v "draft"] ; # 
-  fhir:date [ fhir:v "2026-12-22T11:19:35+01:00"^^xsd:dateTime] ; # 
+  fhir:date [ fhir:v "2026-12-22T11:51:50+01:00"^^xsd:dateTime] ; # 
   fhir:publisher [ fhir:v "Enovacom"] ; # 
   fhir:contact ( [
      fhir:name [ fhir:v "Enovacom" ] ;
@@ -1686,7 +1686,7 @@
            fhir:v "authentification.html"^^xsd:anyURI ;
            fhir:l fhir:authentification.html
          ] ;
-         fhir:title [ fhir:v "Authentification mutuelle TLS" ] ;
+         fhir:title [ fhir:v "Authentification et règles communes" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
@@ -1705,7 +1705,7 @@
            fhir:v "modeleEditeurGet.html"^^xsd:anyURI ;
            fhir:l fhir:modeleEditeurGet.html
          ] ;
-         fhir:title [ fhir:v "Modèle Editeur Requête FHIR" ] ;
+         fhir:title [ fhir:v "Récupération des identités, séjours et rendez-vous" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
@@ -1743,7 +1743,7 @@
            fhir:v "modeleEditeurPostActe.html"^^xsd:anyURI ;
            fhir:l fhir:modeleEditeurPostActe.html
          ] ;
-         fhir:title [ fhir:v "Modèle Editeur Post actes" ] ;
+         fhir:title [ fhir:v "Envoi des actes" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
@@ -1762,7 +1762,7 @@
            fhir:v "modeleEditeurPostJSONCR.html"^^xsd:anyURI ;
            fhir:l fhir:modeleEditeurPostJSONCR.html
          ] ;
-         fhir:title [ fhir:v "Modèle Editeur Post comptes rendus" ] ;
+         fhir:title [ fhir:v "Envoi des comptes rendus" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
@@ -1781,7 +1781,7 @@
            fhir:v "modeleEtab.html"^^xsd:anyURI ;
            fhir:l fhir:modeleEtab.html
          ] ;
-         fhir:title [ fhir:v "Modèle Etablissement" ] ;
+         fhir:title [ fhir:v "Envoi des identités, séjours et rendez-vous" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
@@ -1800,7 +1800,7 @@
            fhir:v "modeleEtabGetAndDeleteActe.html"^^xsd:anyURI ;
            fhir:l fhir:modeleEtabGetAndDeleteActe.html
          ] ;
-         fhir:title [ fhir:v "Modèle Etablissement Get actes" ] ;
+         fhir:title [ fhir:v "Récupération des actes" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
@@ -1819,7 +1819,7 @@
            fhir:v "modeleEtabGetAndDeleteCR.html"^^xsd:anyURI ;
            fhir:l fhir:modeleEtabGetAndDeleteCR.html
          ] ;
-         fhir:title [ fhir:v "Modèle Etablissement Get comptes rendus" ] ;
+         fhir:title [ fhir:v "Récupération des comptes rendus" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
@@ -1840,6 +1840,25 @@
          ] ;
          fhir:title [ fhir:v "Artifacts" ] ;
          fhir:generation [ fhir:v "html" ]
+       ] [
+         fhir:extension ( [
+           fhir:url [
+             fhir:v "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name"^^xsd:anyURI ;
+             fhir:l <http://hl7.org/fhir/tools/StructureDefinition/ig-page-name>
+           ] ;
+           fhir:value [
+             a fhir:Url ;
+             fhir:v "nouveautes.html"^^xsd:anyURI ;
+             fhir:l fhir:nouveautes.html
+           ]
+         ] ) ;
+         fhir:name [
+           a fhir:Url ;
+           fhir:v "nouveautes.html"^^xsd:anyURI ;
+           fhir:l fhir:nouveautes.html
+         ] ;
+         fhir:title [ fhir:v "Nouveautés" ] ;
+         fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [
            fhir:url [

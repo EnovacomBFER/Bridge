@@ -1,62 +1,48 @@
-# Modèle Editeur Post actes - Guide D'implementation Bridge v1.1.0
+# Envoi des actes - Guide D'implementation Bridge v1.1.0
 
 * [**Table of Contents**](toc.md)
-* **Modèle Editeur Post actes**
+* **Envoi des actes**
 
-## Modèle Editeur Post actes
+## Envoi des actes
 
-# Réception quotidienne des actes en JSON
+Ce service permet à un éditeur de transmettre quotidiennement des actes au format JSON via HTTPS.
 
-## Présentation
+### Récapitulatif
 
-L’interface permet de transmettre quotidiennement des actes au format JSON via HTTPS.
+| | |
+| :--- | :--- |
+| Méthode | `POST` |
+| Endpoint | `/eai/request/BRIDGE/JSON_ACTE` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE` |
+| Format | `application/json` |
+| Authentification | [Certificat client TLS](authentification.md) |
 
-**Endpoint :** POST /eai/request/BRIDGE/JSON_ACTE
+### En-têtes HTTP
 
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE
+| | | |
+| :--- | :--- | :--- |
+| `Content-Type` | `application/json` | ✅ |
+| `Accept` | `application/json` | ✅ |
+| `finess` | FINESS géographique de l'établissement émetteur | ✅ |
 
-**Paramètres :**
-
-| | | | |
-| :--- | :--- | :--- | :--- |
-| finess | Finess géographique de l'établissement émetteur | Texte | ✅ |
-
-| Paramètre | Valeur | |—|—| | Méthode | `POST` | | Endpoint | `/eai/request/BRIDGE/JSON_ACTE` | | URL de recette | `https://eie-bridge-recette.nd.care | | Format | `application/json` | | Authentification | Certificat client TLS | | Identification de l’établissement | En-tête `finess` |
-
-## En-têtes HTTP
-
-La requête doit être envoyée avec un certificat client valide et les en-têtes suivants :
-
-```
-Content-Type: application/json
-Accept: application/json
-finess: <code FINESS de l'établissement>
+### Exemple de requête
 
 ```
-
-Le nom exact de l’en-tête FINESS est à confirmer si l’environnement utilise une autre convention.
-
-## Exemple de requête avec certificat
-
-Exemple avec `curl` et des fichiers de certificat PEM :
-
-**Exemple de requête :**
-
-```
-curl --request POST \
-  --url "https://eie-bridge-recette.nd.care/eai/request//BRIDGE/JSON_ACTE`" \
-  --cert client.crt \
-  --key client.key \
-  --header "Content-Type: application/json" \
-  --header "Accept: application/json" \
-  --header "finess: 123456789" \
+curl -X POST "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "finess: 830000000" \
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem \
   --data @acte.json
 
 ```
 
-Si le certificat est fourni dans un fichier PKCS#12 (`.p12` ou `.pfx`), les options `curl` correspondantes peuvent varier selon la version et la configuration TLS.
+### Contenu à envoyer
 
-## Champs obligatoires
+#### Champs obligatoires
 
 Les champs suivants sont obligatoires dans le JSON transmis :
 
@@ -68,9 +54,7 @@ Les champs suivants sont obligatoires dans le JSON transmis :
 
 Ces champs décrivent la lettre clé et les examens associés. Les autres propriétés nécessaires à la création d’un acte sont détaillées ci-dessous.
 
-## Détail des paramètres
-
-### Acte et examen
+#### Acte et examen
 
 | | |
 | :--- | :--- |
@@ -84,7 +68,7 @@ Ces champs décrivent la lettre clé et les examens associés. Les autres propri
 | `status` | Statut de l’acte. |
 | `source` | Identifiant contextuel permettant de retrouver la source à l’origine de l’acte, par exemple le numéro de rendez-vous. |
 
-### Patient
+#### Patient
 
 | | |
 | :--- | :--- |
@@ -108,7 +92,7 @@ Un identifiant contextuel peut comporter les propriétés suivantes :
 | `assigner` | Organisme émetteur. |
 | `assignerURI` | URI de l’organisme émetteur. |
 
-### Professionnel réalisant l’acte
+#### Professionnel réalisant l’acte
 
 `performingPhysician` désigne le professionnel de santé réalisant l’acte. Pour un acte TLE, il s’agit du requis.
 
@@ -130,7 +114,7 @@ Le service (`healthcareService`) comprend :
 * `name` : nom du service ;
 * `identifiers` : identifiants contextuels de l’annuaire.
 
-## Exemple de structure de données
+#### Exemple de contenu
 
 L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d’un modèle à adapter : les valeurs `string` et `0` sont des exemples de types, pas nécessairement des valeurs métier valides.
 
@@ -218,7 +202,7 @@ L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d�
 
 ```
 
-## Exemple de structure de réponse
+### Réponse
 
 L’exemple suivant correspond à une structure de liste paginée. Il ne constitue pas un exemple de corps de requête à envoyer en `POST`.
 
@@ -326,4 +310,8 @@ L’exemple suivant correspond à une structure de liste paginée. Il ne constit
 }
 
 ```
+
+### Règles communes
+
+Les certificats, l'en-tête `finess` et les codes de retour sont décrits dans la page [Authentification et règles communes](authentification.md).
 

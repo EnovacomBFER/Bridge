@@ -10,7 +10,7 @@
   "name" : "EnovacomBridgeIG",
   "title" : "Guide D'implementation Bridge",
   "status" : "draft",
-  "date" : "2026-12-22T11:19:35+01:00",
+  "date" : "2026-12-22T11:51:50+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",
@@ -816,7 +816,7 @@
           "valueUrl" : "authentification.html"
         }],
         "nameUrl" : "authentification.html",
-        "title" : "Authentification mutuelle TLS",
+        "title" : "Authentification et règles communes",
         "generation" : "markdown"
       },
       {
@@ -825,7 +825,7 @@
           "valueUrl" : "modeleEditeurGet.html"
         }],
         "nameUrl" : "modeleEditeurGet.html",
-        "title" : "Modèle Editeur Requête FHIR",
+        "title" : "Récupération des identités, séjours et rendez-vous",
         "generation" : "markdown"
       },
       {
@@ -843,7 +843,7 @@
           "valueUrl" : "modeleEditeurPostActe.html"
         }],
         "nameUrl" : "modeleEditeurPostActe.html",
-        "title" : "Modèle Editeur Post actes",
+        "title" : "Envoi des actes",
         "generation" : "markdown"
       },
       {
@@ -852,7 +852,7 @@
           "valueUrl" : "modeleEditeurPostJSONCR.html"
         }],
         "nameUrl" : "modeleEditeurPostJSONCR.html",
-        "title" : "Modèle Editeur Post comptes rendus",
+        "title" : "Envoi des comptes rendus",
         "generation" : "markdown"
       },
       {
@@ -861,7 +861,7 @@
           "valueUrl" : "modeleEtab.html"
         }],
         "nameUrl" : "modeleEtab.html",
-        "title" : "Modèle Etablissement",
+        "title" : "Envoi des identités, séjours et rendez-vous",
         "generation" : "markdown"
       },
       {
@@ -870,7 +870,7 @@
           "valueUrl" : "modeleEtabGetAndDeleteActe.html"
         }],
         "nameUrl" : "modeleEtabGetAndDeleteActe.html",
-        "title" : "Modèle Etablissement Get actes",
+        "title" : "Récupération des actes",
         "generation" : "markdown"
       },
       {
@@ -879,7 +879,7 @@
           "valueUrl" : "modeleEtabGetAndDeleteCR.html"
         }],
         "nameUrl" : "modeleEtabGetAndDeleteCR.html",
-        "title" : "Modèle Etablissement Get comptes rendus",
+        "title" : "Récupération des comptes rendus",
         "generation" : "markdown"
       },
       {
@@ -890,6 +890,15 @@
         "nameUrl" : "artifacts.html",
         "title" : "Artifacts",
         "generation" : "html"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name",
+          "valueUrl" : "nouveautes.html"
+        }],
+        "nameUrl" : "nouveautes.html",
+        "title" : "Nouveautés",
+        "generation" : "markdown"
       },
       {
         "extension" : [{

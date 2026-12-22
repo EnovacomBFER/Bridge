@@ -3,7 +3,7 @@
 <html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml" lang="en">
   <head>
     <meta content="text/html;charset=utf-8" http-equiv="Content-Type"/>
-    <title>Modèle Etablissement - Guide D&#39;implementation Bridge v1.1.0</title>
+    <title>Envoi des identités, séjours et rendez-vous - Guide D&#39;implementation Bridge v1.1.0</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="author" content="http://hl7.org/fhir"/>
@@ -103,10 +103,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="authentification.html">Authentification</a>
+        <a href="authentification.html">Authentification et règles communes</a>
       </li>
       <li>
-        <a href="modeleEditeurGet.html">Récupération des Identités/Séjours et des rendez-vous</a>
+        <a href="modeleEditeurGet.html">Récupération des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEditeurPostActe.html">Envoi des actes</a>
@@ -122,7 +122,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="modeleEtab.html">Envoi des Identités/séjours et des rendez-vous</a>
+        <a href="authentification.html">Authentification et règles communes</a>
+      </li>
+      <li>
+        <a href="modeleEtab.html">Envoi des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEtabGetAndDeleteActe.html">Récupération des actes</a>
@@ -140,6 +143,9 @@
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
+      <li>
+        <a href="nouveautes.html">Nouveautés</a>
+      </li>
       <li>
         <a href="other.html">Téléchargement</a>
       </li>
@@ -163,7 +169,7 @@
     <div id="segment-breadcrumb" class="segment">  <!-- segment-breadcrumb -->
       <div class="container">  <!-- container -->
         <ul class="breadcrumb">
-          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Modèle Etablissement</b></li>
+          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Envoi des identités, séjours et rendez-vous</b></li>
 
         </ul>
       </div>  <!-- /container -->
@@ -184,7 +190,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 </style>
 <div class="col-12">
   <!--ReleaseHeader--><p id="publish-box">Guide D'implementation Bridge - version de développement local (intégration continue v1.1.0) construite par les outils de publication FHIR (HL7® FHIR® Standard). Voir le <a href='https://enovacom.org/fhir/bridge/history.html'>répertoire des versions publiées</a></p><!--EndReleaseHeader-->
-  <h2>Modèle Etablissement</h2>
+  <h2>Envoi des identités, séjours et rendez-vous</h2>
   
 
 
@@ -199,70 +205,96 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
 
     <p><!-- white space is critical inside of capture --></p>
-<div>
-<!-- do not remove - needed to prevent Jekyll from adding a p tag to any non block level element in the markdown.-->
+<div class="markdown-toc">
+<ul id="markdown-toc">
+  <li><a href="#récapitulatif" id="markdown-toc-récapitulatif">Récapitulatif</a></li>
+  <li><a href="#en-têtes-http" id="markdown-toc-en-têtes-http">En-têtes HTTP</a></li>
+  <li><a href="#exemple-de-requête" id="markdown-toc-exemple-de-requête">Exemple de requête</a></li>
+  <li><a href="#contenu-à-envoyer" id="markdown-toc-contenu-à-envoyer">Contenu à envoyer</a></li>
+  <li><a href="#réponse" id="markdown-toc-réponse">Réponse</a></li>
+  <li><a href="#règles-communes" id="markdown-toc-règles-communes">Règles communes</a></li>
+</ul>
+
 </div>
+<p>Ce service permet à un établissement d'envoyer ses identités, séjours et rendez-vous sous forme de messages HL7 2.5 (ADT ou SIU).</p>
 
-<p>La section ci-dessous explique comment un établissement peut envoyer un message ADT ou SIU HL7 2.5 via l'API Bridge. Vous y trouverez les étapes et les modalités pour transmettre ces messages conformément aux standards HL7, afin d'assurer une communication efficace et conforme avec le système cible.</p>
-
-<h2 id="envoi-dun-message">Envoi d'un message</h2>
-
-<p><strong>Endpoint :</strong> POST /eai/request/BRIDGE/ETABLISSEMENT/</p>
-
-<p><strong>URL :</strong> https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/</p>
-
-<p><strong>Paramètres :</strong></p>
+<h3 id="récapitulatif">Récapitulatif</h3>
 
 <table class="my-ig-table">
   <thead>
     <tr>
-      <th>Header</th>
-      <th>Description</th>
-      <th>Format</th>
-      <th>obligatoire</th>
+      <th>Élément</th>
+      <th>Valeur</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>finess</td>
-      <td>Finess géographique de l'établissement émetteur</td>
-      <td>Texte</td>
-      <td>✅</td>
+      <td>Méthode</td>
+      <td><code class="language-plaintext highlighter-rouge">POST</code></td>
+    </tr>
+    <tr>
+      <td>Endpoint</td>
+      <td><code class="language-plaintext highlighter-rouge">/eai/request/BRIDGE/ETABLISSEMENT/</code></td>
+    </tr>
+    <tr>
+      <td>URL de recette</td>
+      <td><code class="language-plaintext highlighter-rouge">https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/</code></td>
+    </tr>
+    <tr>
+      <td>Format</td>
+      <td>HL7 2.5 (<code class="language-plaintext highlighter-rouge">application/hl7-v2</code>)</td>
+    </tr>
+    <tr>
+      <td>Authentification</td>
+      <td><a href="authentification.html">Certificat client TLS</a></td>
     </tr>
   </tbody>
 </table>
+
+<h3 id="en-têtes-http">En-têtes HTTP</h3>
 
 <table class="my-ig-table">
   <thead>
     <tr>
-      <th>Payload</th>
-      <th>Description</th>
-      <th>Format</th>
-      <th>obligatoire</th>
+      <th>En-tête</th>
+      <th>Valeur</th>
+      <th style="text-align: center">Obligatoire</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Fichier HL7</td>
-      <td>fichier de l'établissement</td>
-      <td>HL7 2.5</td>
-      <td>✅</td>
+      <td><code class="language-plaintext highlighter-rouge">Content-Type</code></td>
+      <td><code class="language-plaintext highlighter-rouge">application/hl7-v2</code></td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">finess</code></td>
+      <td>FINESS géographique de l'établissement émetteur</td>
+      <td style="text-align: center">✅</td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>Exemple de requête :</strong></p>
+<h3 id="exemple-de-requête">Exemple de requête</h3>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    curl <span class="nt">-X</span> POST https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ <span class="se">\</span>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-X</span> POST <span class="s2">"https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/"</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s2">"Content-Type: application/hl7-v2"</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s2">"finess: 830000000"</span> <span class="se">\</span>
-  <span class="nt">--cert</span> /chemin/vers/certificat.pem <span class="se">\</span>
-  <span class="nt">--key</span> /chemin/vers/cle_privee.pem <span class="se">\</span>
-  <span class="nt">--cacert</span> /chemin/vers/ca_certificat.pem <span class="se">\</span>
+  <span class="nt">--cert-type</span> P12 <span class="se">\</span>
+  <span class="nt">--cert</span> client.p12 <span class="se">\</span>
+  <span class="nt">--pass</span> <span class="s2">"</span><span class="nv">$P12_PASSWORD</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">--cacert</span> ca-cert.pem <span class="se">\</span>
   <span class="nt">--data-binary</span> @message.hl7
 </code></pre></div></div>
 
-<p><strong>Exemple de retour (format XML) :</strong></p>
+<h3 id="contenu-à-envoyer">Contenu à envoyer</h3>
+
+<p>Le corps de la requête contient le fichier HL7 2.5 de l'établissement (obligatoire).</p>
+
+<h3 id="réponse">Réponse</h3>
+
+<p><strong>Message intégré (format XML) :</strong></p>
+
 <div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;enovacomMessage&gt;</span>
    <span class="nt">&lt;status&gt;</span>
       <span class="nt">&lt;code&gt;</span>200<span class="nt">&lt;/code&gt;</span>
@@ -282,10 +314,13 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
       <span class="nt">&lt;Content-Type&gt;</span>application/fhir+json;charset=UTF-8<span class="nt">&lt;/Content-Type&gt;</span>
       <span class="nt">&lt;Expires&gt;</span>0<span class="nt">&lt;/Expires&gt;</span>
    <span class="nt">&lt;/responseHeader&gt;</span>
-   <span class="nt">&lt;content&gt;</span>Retour de l'intégation dans la base patient en B64 ( format JSON ) <span class="nt">&lt;/content&gt;</span>
+   <span class="nt">&lt;content&gt;</span>Retour de l'intégration dans la base patient en B64 ( format JSON ) <span class="nt">&lt;/content&gt;</span>
 <span class="nt">&lt;/enovacomMessage&gt;</span>
-
 </code></pre></div></div>
+
+<h3 id="règles-communes">Règles communes</h3>
+
+<p>Les certificats, l'en-tête <code class="language-plaintext highlighter-rouge">finess</code> et les codes de retour sont décrits dans la page <a href="authentification.html">Authentification et règles communes</a>.</p>
 
 
 
@@ -306,7 +341,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
       <div class="inner-wrapper">
         <p>
-          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:19+0100">2026-12-22</span>
+          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:51+0100">2026-12-22</span>
           <br/>
           <span style="color: var(--footer-highlight-text-color)">
                       Links: <a style="color: var(--footer-hyperlink-text-color)" href="toc.html">Table of Contents</a> |

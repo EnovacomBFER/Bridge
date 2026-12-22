@@ -11,8 +11,8 @@
     "sources" : ["2.16.840.1.113883.4.642.3.1"],
     "uses" : {
     },
-    "StructureDefinition-practitioner-enovacom-bridge.html" : "Enovacom Bridge Practitioner Profile",
-    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile"
+    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile",
+    "StructureDefinition-practitioner-enovacom-bridge.html" : "Enovacom Bridge Practitioner Profile"
   },
   {
     "url" : "http://hl7.org/fhir/ValueSet/appointment-cancellation-reason",
@@ -55,10 +55,10 @@
     "uses" : {
     },
     "StructureDefinition-appointment-enovacom-bridge.html" : "Enovacom Bridge Appointment Profile",
-    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile",
     "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile",
+    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile",
     "StructureDefinition-practitioner-enovacom-bridge.html" : "Enovacom Bridge Practitioner Profile",
-    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile"
+    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile"
   },
   {
     "url" : "http://hl7.org/fhir/ValueSet/diagnosis-role",
@@ -72,8 +72,8 @@
     "sources" : ["2.16.840.1.113883.4.642.3.49"],
     "uses" : {
     },
-    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile",
-    "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile"
+    "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile",
+    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile"
   },
   {
     "url" : "http://hl7.org/fhir/ValueSet/encounter-admit-source",
@@ -247,10 +247,10 @@
     "uses" : {
     },
     "StructureDefinition-appointment-enovacom-bridge.html" : "Enovacom Bridge Appointment Profile",
-    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile",
     "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile",
+    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile",
     "StructureDefinition-practitioner-enovacom-bridge.html" : "Enovacom Bridge Practitioner Profile",
-    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile"
+    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile"
   },
   {
     "url" : "http://hl7.org/fhir/ValueSet/languages",
@@ -265,10 +265,10 @@
     "uses" : {
     },
     "StructureDefinition-appointment-enovacom-bridge.html" : "Enovacom Bridge Appointment Profile",
-    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile",
     "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile",
+    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile",
     "StructureDefinition-practitioner-enovacom-bridge.html" : "Enovacom Bridge Practitioner Profile",
-    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile"
+    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile"
   },
   {
     "url" : "http://hl7.org/fhir/ValueSet/link-type",
@@ -353,8 +353,8 @@
     "uses" : {
     },
     "StructureDefinition-appointment-enovacom-bridge.html" : "Enovacom Bridge Appointment Profile",
-    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile",
-    "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile"
+    "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile",
+    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile"
   },
   {
     "url" : "http://hl7.org/fhir/ValueSet/security-labels",
@@ -373,10 +373,10 @@
     "uses" : {
     },
     "StructureDefinition-appointment-enovacom-bridge.html" : "Enovacom Bridge Appointment Profile",
-    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile",
     "StructureDefinition-encounter-visit-enovacom-bridge.html" : "Enovacom Bridge Encounter Visit Profile",
+    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile",
     "StructureDefinition-practitioner-enovacom-bridge.html" : "Enovacom Bridge Practitioner Profile",
-    "StructureDefinition-patient-enovacom-bridge.html" : "Enovacom Bridge Patient Profile"
+    "StructureDefinition-episodeOfCare-enovacom-bridge.html" : "Enovacom Bridge EpisodeOfCare Profile"
   },
   {
     "url" : "http://hl7.org/fhir/ValueSet/service-category",

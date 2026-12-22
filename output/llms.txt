@@ -4,15 +4,16 @@
 
 * [Accueil - Enovacom Bridge](index.md)
 * [Artifacts](artifacts.md)
-* [Authentification mutuelle TLS](authentification.md)
+* [Authentification et règles communes](authentification.md)
 * [Documentation](documentation.md)
 * [Modèle Editeur Abonnement](modeleEditeurAbo.md)
-* [Modèle Editeur Requête FHIR](modeleEditeurGet.md)
-* [Modèle Editeur Post actes](modeleEditeurPostActe.md)
-* [Modèle Editeur Post comptes rendus](modeleEditeurPostJSONCR.md)
-* [Modèle Etablissement](modeleEtab.md)
-* [Modèle Etablissement Get actes](modeleEtabGetAndDeleteActe.md)
-* [Modèle Etablissement Get comptes rendus](modeleEtabGetAndDeleteCR.md)
+* [Récupération des identités, séjours et rendez-vous](modeleEditeurGet.md)
+* [Envoi des actes](modeleEditeurPostActe.md)
+* [Envoi des comptes rendus](modeleEditeurPostJSONCR.md)
+* [Envoi des identités, séjours et rendez-vous](modeleEtab.md)
+* [Récupération des actes](modeleEtabGetAndDeleteActe.md)
+* [Récupération des comptes rendus](modeleEtabGetAndDeleteCR.md)
+* [Nouveautés](nouveautes.md)
 * [Téléchargement](other.md)
 
 ## Resources

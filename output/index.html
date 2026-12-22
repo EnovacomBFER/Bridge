@@ -103,10 +103,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="authentification.html">Authentification</a>
+        <a href="authentification.html">Authentification et règles communes</a>
       </li>
       <li>
-        <a href="modeleEditeurGet.html">Récupération des Identités/Séjours et des rendez-vous</a>
+        <a href="modeleEditeurGet.html">Récupération des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEditeurPostActe.html">Envoi des actes</a>
@@ -122,7 +122,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="modeleEtab.html">Envoi des Identités/séjours et des rendez-vous</a>
+        <a href="authentification.html">Authentification et règles communes</a>
+      </li>
+      <li>
+        <a href="modeleEtab.html">Envoi des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEtabGetAndDeleteActe.html">Récupération des actes</a>
@@ -140,6 +143,9 @@
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
+      <li>
+        <a href="nouveautes.html">Nouveautés</a>
+      </li>
       <li>
         <a href="other.html">Téléchargement</a>
       </li>
@@ -241,6 +247,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 <div class="markdown-toc">
 <ul id="markdown-toc">
   <li><a href="#introduction" id="markdown-toc-introduction">Introduction</a></li>
+  <li><a href="#les-échanges-en-un-coup-dœil" id="markdown-toc-les-échanges-en-un-coup-dœil">Les échanges en un coup d'œil</a></li>
   <li><a href="#champ-dapplication" id="markdown-toc-champ-dapplication">Champ d'application</a></li>
   <li><a href="#construction-du-guide" id="markdown-toc-construction-du-guide">Construction du guide</a></li>
   <li><a href="#standards-utilisés" id="markdown-toc-standards-utilisés">Standards utilisés</a></li>
@@ -248,14 +255,58 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 </ul>
 
 </div>
-
 <h3 id="introduction">Introduction</h3>
 
-<p>Ce guide est fourni par Enovacom pour aider les éditeurs à comprendre :</p>
+<p>Ce guide est fourni par Enovacom pour aider les éditeurs et les établissements à comprendre :</p>
 <ul>
   <li>comment les données sont modélisées en FHIR dans la solution BRIDGE.</li>
-  <li>comment utiliser l'API FHIR Bridge (récupération patient, séjour, rendez-vous)</li>
+  <li>comment utiliser les services Bridge, côté éditeur et côté établissement.</li>
 </ul>
+
+<h3 id="les-échanges-en-un-coup-dœil">Les échanges en un coup d'œil</h3>
+
+<p>Bridge relie les établissements et les éditeurs : ce que l'un envoie est mis à disposition de l'autre.</p>
+
+<div style="text-align: center;" class="mermaid">
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#D1E0D7', 'actorBorder': '#003F3A', 'actorTextColor': '#003F3A', 'actorLineColor': '#003F3A', 'signalColor': '#003F3A', 'signalTextColor': '#222222', 'labelBoxBkgColor': '#D1E0D7', 'labelBoxBorderColor': '#003F3A', 'labelTextColor': '#003F3A', 'loopTextColor': '#003F3A'}}}%%
+sequenceDiagram
+    participant S as Établissement
+    participant B as Bridge
+    participant E as Éditeur
+    S-&gt;&gt;B: Identités, séjours, rendez-vous (HL7 2.5)
+    B-&gt;&gt;E: Identités, séjours, rendez-vous (FHIR)
+    E-&gt;&gt;B: Actes (JSON)
+    B-&gt;&gt;S: Actes (HPRIM XML)
+    E-&gt;&gt;B: Comptes rendus (JSON)
+    B-&gt;&gt;S: Comptes rendus (HL7 MDM)
+</div>
+
+<table class="my-ig-table">
+  <thead>
+    <tr>
+      <th>Échange</th>
+      <th>Côté éditeur</th>
+      <th>Côté établissement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Identités, séjours, rendez-vous</td>
+      <td><a href="modeleEditeurGet.html">Récupération (FHIR)</a></td>
+      <td><a href="modeleEtab.html">Envoi (HL7 2.5)</a></td>
+    </tr>
+    <tr>
+      <td>Actes</td>
+      <td><a href="modeleEditeurPostActe.html">Envoi (JSON)</a></td>
+      <td><a href="modeleEtabGetAndDeleteActe.html">Récupération (HPRIM XML)</a></td>
+    </tr>
+    <tr>
+      <td>Comptes rendus</td>
+      <td><a href="modeleEditeurPostJSONCR.html">Envoi (JSON)</a></td>
+      <td><a href="modeleEtabGetAndDeleteCR.html">Récupération (HL7 MDM)</a></td>
+    </tr>
+  </tbody>
+</table>
 
 <h3 id="champ-dapplication">Champ d'application</h3>
 
@@ -268,7 +319,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
 <p><strong>Modélisation Métier :</strong></p>
 
-<div style="text-align: center;"><a name="l444">​</a>
+<div style="text-align: center;"><a name="l532">​</a>
     <img src="../input/images-source/ModelisationMetierBridge.png" alt="Logo" width="450"/>
 </div>
 
@@ -276,17 +327,22 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
 <ul>
   <li>
-    <p>L'onglet <strong>Documentation</strong> donne du détail sur les ressources FHIR utilisées et le modèle FHIR adopter dans la solution Bridge.</p>
+    <p>L'onglet <strong>Documentation générale</strong> présente les ressources FHIR utilisées et le modèle FHIR adopté dans la solution Bridge.</p>
   </li>
   <li>
-    <p>L'onglet <strong>API</strong> détaille les principales requêtes à utiliser pour échanger les données. 
-Les différents codes retours HTTP y sont également détaillés.</p>
+    <p>L'onglet <strong>Documentation des services API Editeurs</strong> décrit les services destinés aux éditeurs.</p>
   </li>
   <li>
-    <p>L'onglet <strong>Ressources de conformité</strong> décrit les différents profils/extensions utilisés.</p>
+    <p>L'onglet <strong>Documentation des services API Etablissement</strong> décrit les services destinés aux établissements.</p>
   </li>
   <li>
-    <p>L'onglet <strong>Autres ressources</strong> donne accès à la spécification FHIR R4 et à une page de téléchargement donnant accès au package tgz des profils décrits dans ce guide.</p>
+    <p>La page <a href="authentification.html">Authentification et règles communes</a>, présente dans ces deux onglets, regroupe les certificats, l'en-tête <code class="language-plaintext highlighter-rouge">finess</code> et les codes de retour.</p>
+  </li>
+  <li>
+    <p>L'onglet <strong>Ressources de conformité</strong> décrit les différents profils et extensions utilisés.</p>
+  </li>
+  <li>
+    <p>L'onglet <strong>Autres ressources</strong> donne accès aux nouveautés du guide, au téléchargement du package des profils et aux spécifications FHIR R4 et FR Core.</p>
   </li>
 </ul>
 
@@ -296,7 +352,7 @@ Les différents codes retours HTTP y sont également détaillés.</p>
 
 <p>Le mapping HL7v2 FHIR s'appuie sur les travaux réalisés par IHE France concernant le <a href="https://www.interopsante.org/f/0684e0c5ee4f9e19c61fc1bffc7c133e38e3e975/Publication-IHE_FRANCE_PAM_National_Extension_v2.11.1.pdf">profil PAM</a> dans sa version 2.11.1.</p>
 
-<p>Les syntaxes retenue sont le JSON et le XML pour la représentation des ressources FHIR.</p>
+<p>Les syntaxes retenues sont le JSON et le XML pour la représentation des ressources FHIR.</p>
 
 <h3 id="auteurs-et-contributeurs">Auteurs et contributeurs</h3>
 
@@ -344,7 +400,7 @@ Les différents codes retours HTTP y sont également détaillés.</p>
 
       <div class="inner-wrapper">
         <p>
-          IG &copy; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:19+0100">2026-12-22</span>
+          IG &copy; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:51+0100">2026-12-22</span>
           <br/>
           <span style="color: var(--footer-highlight-text-color)">
                       Links: <a style="color: var(--footer-hyperlink-text-color)" href="toc.html">Table of Contents</a> |
