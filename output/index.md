@@ -8,7 +8,7 @@
 | | |
 | :--- | :--- |
 | *Official URL*:https://enovacom.org/fhir/bridge/ImplementationGuide/EnovacomBridge | *Version*:1.1.0 |
-| Draft as of 2026-10-15 | *Computable Name*:EnovacomBridgeIG |
+| Draft as of 2026-12-22 | *Computable Name*:EnovacomBridgeIG |
 
 ### Introduction
 
@@ -64,7 +64,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
   "name" : "EnovacomBridgeIG",
   "title" : "Guide D'implementation Bridge",
   "status" : "draft",
-  "date" : "2026-10-15T08:29:54+02:00",
+  "date" : "2026-12-22T11:19:35+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",
@@ -85,7 +85,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
     }],
     "uri" : "http://terminology.hl7.org/ImplementationGuide/hl7.terminology",
     "packageId" : "hl7.terminology.r4",
-    "version" : "7.4.0"
+    "version" : "7.5.0"
   },
   {
     "id" : "hl7ext",
@@ -95,7 +95,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
     }],
     "uri" : "http://hl7.org/fhir/extensions/ImplementationGuide/hl7.fhir.uv.extensions",
     "packageId" : "hl7.fhir.uv.extensions.r4",
-    "version" : "5.3.0"
+    "version" : "5.4.1"
   },
   {
     "id" : "hl7_fhir_fr_core",
@@ -903,6 +903,15 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
       {
         "extension" : [{
           "url" : "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name",
+          "valueUrl" : "modeleEditeurPostJSONCR.html"
+        }],
+        "nameUrl" : "modeleEditeurPostJSONCR.html",
+        "title" : "Modèle Editeur Post comptes rendus",
+        "generation" : "markdown"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name",
           "valueUrl" : "modeleEtab.html"
         }],
         "nameUrl" : "modeleEtab.html",
@@ -916,6 +925,15 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
         }],
         "nameUrl" : "modeleEtabGetAndDeleteActe.html",
         "title" : "Modèle Etablissement Get actes",
+        "generation" : "markdown"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name",
+          "valueUrl" : "modeleEtabGetAndDeleteCR.html"
+        }],
+        "nameUrl" : "modeleEtabGetAndDeleteCR.html",
+        "title" : "Modèle Etablissement Get comptes rendus",
         "generation" : "markdown"
       },
       {

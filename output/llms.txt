@@ -9,8 +9,10 @@
 * [Modèle Editeur Abonnement](modeleEditeurAbo.md)
 * [Modèle Editeur Requête FHIR](modeleEditeurGet.md)
 * [Modèle Editeur Post actes](modeleEditeurPostActe.md)
+* [Modèle Editeur Post comptes rendus](modeleEditeurPostJSONCR.md)
 * [Modèle Etablissement](modeleEtab.md)
 * [Modèle Etablissement Get actes](modeleEtabGetAndDeleteActe.md)
+* [Modèle Etablissement Get comptes rendus](modeleEtabGetAndDeleteCR.md)
 * [Téléchargement](other.md)
 
 ## Resources
