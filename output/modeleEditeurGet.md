@@ -1,21 +1,44 @@
-# Modèle Editeur Requête FHIR - Guide D'implementation Bridge v1.1.0
+# Récupération des identités, séjours et rendez-vous - Guide D'implementation Bridge v1.1.0
 
 * [**Table of Contents**](toc.md)
-* **Modèle Editeur Requête FHIR**
+* **Récupération des identités, séjours et rendez-vous**
 
-## Modèle Editeur Requête FHIR
+## Récupération des identités, séjours et rendez-vous
 
-La section suivante décrit le fonctionnement du mode éditeur en utilisant des requêtes FHIR GET. Deux principes principaux sont possibles :
+Ce service permet à un éditeur de récupérer les identités, les séjours et les rendez-vous des patients avec des requêtes FHIR. Trois modes sont possibles :
 
-**Requête à partir des traits d'indentité d’un patient :** cette approche permet d’interroger les ressources liées à un patient précis en utilisant son identifiant ou d’autres critères d’identification.
+* **pour l'ensemble des patients à partir d'une date donnée** : toutes les données créées ou modifiées depuis cette date ;
+* **pour un patient précis** : ses données, à partir de ses traits d'identité ou de son identifiant ;
+* **par abonnement** : Bridge notifie l'éditeur à chaque nouvel événement.
 
-**Requête pour l’ensemble des patients à partir d’une date donnée :** cette méthode permet de récupérer toutes les ressources ou événements liés aux patients, en filtrant par une date spécifique ou une période, afin d’obtenir une vision globale des données depuis un moment précis.
+**Déroulement pour un patient précis :**
 
-Ces deux principes offrent une flexibilité pour accéder aux données selon les besoins, que ce soit pour cibler un patient particulier ou pour analyser l’ensemble des données à une date donnée.
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#D1E0D7', 'actorBorder': '#003F3A', 'actorTextColor': '#003F3A', 'actorLineColor': '#003F3A', 'signalColor': '#003F3A', 'signalTextColor': '#222222', 'labelBoxBkgColor': '#D1E0D7', 'labelBoxBorderColor': '#003F3A', 'labelTextColor': '#003F3A', 'loopTextColor': '#003F3A'}}}%% sequenceDiagram participant E as Éditeur participant B as Bridge E->>B: Recherche le patient (GET Patient) B-->>E: Patient, avec son ID E->>B: Récupère les séjours (GET Encounter) B-->>E: Séjours E->>B: Récupère les rendez-vous (GET Appointment) B-->>E: Rendez-vous
 
-## Requête pour l’ensemble des patients à partir d’une date donnée
+### Récapitulatif
 
-### Etape 1: Requête permettant de récupérer les patients modifiés depuis la dernière interrogation.
+| | |
+| :--- | :--- |
+| Méthode | `GET` |
+| Endpoint | `/eai/request/fhir` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/fhir` |
+| Format | FHIR R4, JSON |
+| Authentification | [Certificat client TLS](authentification.md) |
+
+### Exemple de requête
+
+```
+curl -X GET "https://eie-bridge-recette.nd.care/eai/request/fhir/Patient?organization.identifier=130000000&active=true&family=BROWN&given=HEMET&birthdate=1940-03-08" \
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem
+
+```
+
+### Requête pour l’ensemble des patients à partir d’une date donnée
+
+#### Patients modifiés depuis la dernière interrogation
 
 **Endpoint :** GET /Patient
 
@@ -29,9 +52,9 @@ Ces deux principes offrent une flexibilité pour accéder aux données selon les
 | _type=Encounter,Appointment | Filtre pour inclure uniquement les ressources de type Encounter (consultations, visites) et Appointment (rendez-vous). | Texte |   |
 | _lastUpdated=ge2025-10-28T00:00:00Z | Filtre pour récupérer uniquement les ressources qui ont été modifiées ou créées à partir du 28 octobre 2025 (date de début). | Texte |   |
 
-## Recherche des informations du patient à partir de ses traits d'identité
+### Recherche des informations du patient à partir de ses traits d'identité
 
-### Etape 1 : Recherche du patient
+#### Etape 1 : Recherche du patient
 
 **Endpoint :** GET /Patient
 
@@ -91,11 +114,11 @@ GET https://eie-bridge-recette.nd.care/eai/request/fhir/Patient?organization.ide
 
 ```
 
-### Etape 2 : Récupération de l'ID de la ressource Patient
+#### Etape 2 : Récupération de l'ID de la ressource Patient
 
 **JSON Path :** $.entry[0].resource.id
 
-### Etape 3 : Récupération des séjours
+#### Etape 3 : Récupération des séjours
 
 **Endpoint :** GET /Encounter
 
@@ -196,7 +219,7 @@ GET https://eie-bridge-recette.nd.care/eai/request/fhir/Encounter?patient=3e4958
 
 ```
 
-### Etape 3 : Récupération des rendez-vous
+#### Etape 4 : Récupération des rendez-vous
 
 **Endpoint :** GET /Appointment
 
@@ -212,9 +235,11 @@ GET https://eie-bridge-recette.nd.care/eai/request/fhir/Encounter?patient=3e4958
 **Exemple de requête :**
 
 ```
-GET https://eie-bridge-recette.nd.care/eai/request/fhir/Appointment?patient=3e495837-75f1-4de5-9c88-20f69cbe2108 **Exemple de retour :**
+GET https://eie-bridge-recette.nd.care/eai/request/fhir/Appointment?patient=3e495837-75f1-4de5-9c88-20f69cbe2108
 
 ```
+
+**Exemple de retour (format JSON) :**
 
 ```
 {
@@ -309,24 +334,17 @@ GET https://eie-bridge-recette.nd.care/eai/request/fhir/Appointment?patient=3e49
 
 ```
 
-## Codes d'erreur de retour courants
+### Points d'attention
 
-| | | |
-| :--- | :--- | :--- |
-| 200 | Succès | - |
-| 404 | Ressource non trouvée | Vérifier les paramètres |
-| 400 | Paramètres invalides | Corriger la syntaxe |
-| 500 | Erreur serveur | Contacter l'équipe technique |
+* **Serveur unique :** toutes les requêtes passent par le serveur EIE.
+* **Format de l'identifiant :** le FINESS doit être intégré dans le système de l'identifiant.
+* **Enchaînement des étapes :** l'ID du patient obtenu à l'étape 2 est requis pour les étapes 3 et 4.
 
-# Notes importantes
-
-* 🏥 **Serveur unique :** Toutes les requêtes passent par le serveur EIE
-* 🔍 **Format de l'identifier :** Le FINESS doit être intégré dans l'OID
-* 📋 **Workflow séquentiel :** L'ID patient de l'étape 1 est requis pour les étapes 2 et 3
+### Abonnements
 
 Les abonnements (subscriptions) en FHIR sont une fonctionnalité essentielle pour permettre une communication en temps réel entre les systèmes de santé. Ils permettent à un système de s'abonner à des événements spécifiques, tels que la création, la mise à jour ou la suppression de ressources (par exemple, un patient). Lorsqu'un événement correspondant à l'abonnement se produit, une notification est automatiquement envoyée au système abonné, facilitant ainsi une réaction immédiate et une synchronisation efficace des données.
 
-### Abonnement Patient :
+#### Abonnement Patient
 
 Cette souscription permet d'être alerté en temps réel lorsqu'un nouveau patient actif est créé dans le système, en envoyant une requête HTTP à l'endpoint spécifié. Cela facilite la gestion proactive des nouveaux patients.
 
@@ -504,20 +522,19 @@ Cette souscription permet d'être alerté en temps réel lorsqu'un nouveau patie
 
 ```
 
-### Abonnement Séjour :
+#### Abonnement Séjour
 
 Cette souscription permet d'être alerté en temps réel lorsqu'un séjour est créé ou modifié avec un statut en cours ou planifié, en envoyant une requête HTTP à l'endpoint spécifié. Cela facilite la gestion proactive des séjours.
 
 Pour simplifier l'intégration dans les solutions logiciels tiers, le choix a été fait d'enrichir cette subscriptions avec les informations du patient.
 
-### Abonnement Rendez-vous :
+#### Abonnement Rendez-vous
 
 Cette souscription permet d'être alerté en temps réel lorsqu'un rendez-vous est créé (**booked**) ou avec un statut en attente (**pending**), en envoyant une requête HTTP à l'endpoint spécifié. Cela facilite la gestion proactive des rendez-vous.
 
 Pour simplifier l'intégration dans les solutions logiciels tiers, le choix a été fait d'enrichir cette subscriptions avec les informations du séjour et du patient.
 
 ```
-
 {
     "resourceType": "Appointment",
     "id": "02f078c7-edc3-4384-a756-a6b61d45d2b3",
@@ -606,4 +623,8 @@ Pour simplifier l'intégration dans les solutions logiciels tiers, le choix a é
 
 
 ```
+
+### Règles communes
+
+Les certificats, l'en-tête `finess` et les codes de retour sont décrits dans la page [Authentification et règles communes](authentification.md).
 

@@ -3,7 +3,7 @@
 <html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml" lang="en">
   <head>
     <meta content="text/html;charset=utf-8" http-equiv="Content-Type"/>
-    <title>Modèle Editeur Requête FHIR - Guide D&#39;implementation Bridge v1.1.0</title>
+    <title>Récupération des identités, séjours et rendez-vous - Guide D&#39;implementation Bridge v1.1.0</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="author" content="http://hl7.org/fhir"/>
@@ -103,10 +103,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="authentification.html">Authentification</a>
+        <a href="authentification.html">Authentification et règles communes</a>
       </li>
       <li>
-        <a href="modeleEditeurGet.html">Récupération des Identités/Séjours et des rendez-vous</a>
+        <a href="modeleEditeurGet.html">Récupération des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEditeurPostActe.html">Envoi des actes</a>
@@ -122,7 +122,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="modeleEtab.html">Envoi des Identités/séjours et des rendez-vous</a>
+        <a href="authentification.html">Authentification et règles communes</a>
+      </li>
+      <li>
+        <a href="modeleEtab.html">Envoi des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEtabGetAndDeleteActe.html">Récupération des actes</a>
@@ -140,6 +143,9 @@
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
+      <li>
+        <a href="nouveautes.html">Nouveautés</a>
+      </li>
       <li>
         <a href="other.html">Téléchargement</a>
       </li>
@@ -163,7 +169,7 @@
     <div id="segment-breadcrumb" class="segment">  <!-- segment-breadcrumb -->
       <div class="container">  <!-- container -->
         <ul class="breadcrumb">
-          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Modèle Editeur Requête FHIR</b></li>
+          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Récupération des identités, séjours et rendez-vous</b></li>
 
         </ul>
       </div>  <!-- /container -->
@@ -184,7 +190,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 </style>
 <div class="col-12">
   <!--ReleaseHeader--><p id="publish-box">Guide D'implementation Bridge - version de développement local (intégration continue v1.1.0) construite par les outils de publication FHIR (HL7® FHIR® Standard). Voir le <a href='https://enovacom.org/fhir/bridge/history.html'>répertoire des versions publiées</a></p><!--EndReleaseHeader-->
-  <h2>Modèle Editeur Requête FHIR</h2>
+  <h2>Récupération des identités, séjours et rendez-vous</h2>
   
 
 
@@ -201,39 +207,85 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
     <p><!-- white space is critical inside of capture --></p>
 <div class="markdown-toc">
 <ul id="markdown-toc">
-  <li><a href="#requête-pour-lensemble-des-patients-à-partir-dune-date-donnée" id="markdown-toc-requête-pour-lensemble-des-patients-à-partir-dune-date-donnée">Requête pour l’ensemble des patients à partir d’une date donnée</a>    <ul>
-      <li><a href="#etape-1--requête-permettant-de-récupérer-les-patients-modifiés-depuis-la-dernière-interrogation" id="markdown-toc-etape-1--requête-permettant-de-récupérer-les-patients-modifiés-depuis-la-dernière-interrogation">Etape 1:  Requête permettant de récupérer les patients modifiés depuis la dernière interrogation.</a></li>
-    </ul>
-  </li>
-  <li><a href="#recherche-des-informations-du-patient-à-partir-de-ses-traits-didentité" id="markdown-toc-recherche-des-informations-du-patient-à-partir-de-ses-traits-didentité">Recherche des informations du patient à partir de ses traits d'identité</a>    <ul>
-      <li><a href="#etape-1--recherche-du-patient" id="markdown-toc-etape-1--recherche-du-patient">Etape 1 : Recherche du patient</a></li>
-      <li><a href="#etape-2--récupération-de-lid-de-la-ressource-patient" id="markdown-toc-etape-2--récupération-de-lid-de-la-ressource-patient">Etape 2 : Récupération de l'ID de la ressource Patient</a></li>
-      <li><a href="#etape-3--récupération-des-séjours" id="markdown-toc-etape-3--récupération-des-séjours">Etape 3 : Récupération des séjours</a></li>
-      <li><a href="#etape-3--récupération-des-rendez-vous" id="markdown-toc-etape-3--récupération-des-rendez-vous">Etape 3 : Récupération des rendez-vous</a></li>
-    </ul>
-  </li>
-  <li><a href="#codes-derreur-de-retour-courants" id="markdown-toc-codes-derreur-de-retour-courants">Codes d'erreur de retour courants</a></li>
-  <li><a href="#notes-importantes" id="markdown-toc-notes-importantes">Notes importantes</a>    <ul>
-      <li><a href="#abonnement-patient-" id="markdown-toc-abonnement-patient-">Abonnement Patient :</a></li>
-      <li><a href="#abonnement-séjour-" id="markdown-toc-abonnement-séjour-">Abonnement Séjour :</a></li>
-      <li><a href="#abonnement-rendez-vous-" id="markdown-toc-abonnement-rendez-vous-">Abonnement Rendez-vous :</a></li>
-    </ul>
-  </li>
+  <li><a href="#récapitulatif" id="markdown-toc-récapitulatif">Récapitulatif</a></li>
+  <li><a href="#exemple-de-requête" id="markdown-toc-exemple-de-requête">Exemple de requête</a></li>
+  <li><a href="#requête-pour-lensemble-des-patients-à-partir-dune-date-donnée" id="markdown-toc-requête-pour-lensemble-des-patients-à-partir-dune-date-donnée">Requête pour l’ensemble des patients à partir d’une date donnée</a></li>
+  <li><a href="#recherche-des-informations-du-patient-à-partir-de-ses-traits-didentité" id="markdown-toc-recherche-des-informations-du-patient-à-partir-de-ses-traits-didentité">Recherche des informations du patient à partir de ses traits d'identité</a></li>
+  <li><a href="#points-dattention" id="markdown-toc-points-dattention">Points d'attention</a></li>
+  <li><a href="#abonnements" id="markdown-toc-abonnements">Abonnements</a></li>
+  <li><a href="#règles-communes" id="markdown-toc-règles-communes">Règles communes</a></li>
 </ul>
 
 </div>
+<p>Ce service permet à un éditeur de récupérer les identités, les séjours et les rendez-vous des patients avec des requêtes FHIR. Trois modes sont possibles :</p>
 
-<p>La section suivante décrit le fonctionnement du mode éditeur en utilisant des requêtes FHIR GET. Deux principes principaux sont possibles :</p>
+<ul>
+  <li><strong>pour l'ensemble des patients à partir d'une date donnée</strong> : toutes les données créées ou modifiées depuis cette date ;</li>
+  <li><strong>pour un patient précis</strong> : ses données, à partir de ses traits d'identité ou de son identifiant ;</li>
+  <li><strong>par abonnement</strong> : Bridge notifie l'éditeur à chaque nouvel événement.</li>
+</ul>
 
-<p><strong>Requête à partir des traits d'indentité d’un patient :</strong> cette approche permet d’interroger les ressources liées à un patient précis en utilisant son identifiant ou d’autres critères d’identification.</p>
+<p><strong>Déroulement pour un patient précis :</strong></p>
 
-<p><strong>Requête pour l’ensemble des patients à partir d’une date donnée :</strong> cette méthode permet de récupérer toutes les ressources ou événements liés aux patients, en filtrant par une date spécifique ou une période, afin d’obtenir une vision globale des données depuis un moment précis.</p>
+<div style="text-align: center;" class="mermaid">
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#D1E0D7', 'actorBorder': '#003F3A', 'actorTextColor': '#003F3A', 'actorLineColor': '#003F3A', 'signalColor': '#003F3A', 'signalTextColor': '#222222', 'labelBoxBkgColor': '#D1E0D7', 'labelBoxBorderColor': '#003F3A', 'labelTextColor': '#003F3A', 'loopTextColor': '#003F3A'}}}%%
+sequenceDiagram
+    participant E as Éditeur
+    participant B as Bridge
+    E-&gt;&gt;B: Recherche le patient (GET Patient)
+    B--&gt;&gt;E: Patient, avec son ID
+    E-&gt;&gt;B: Récupère les séjours (GET Encounter)
+    B--&gt;&gt;E: Séjours
+    E-&gt;&gt;B: Récupère les rendez-vous (GET Appointment)
+    B--&gt;&gt;E: Rendez-vous
+</div>
 
-<p>Ces deux principes offrent une flexibilité pour accéder aux données selon les besoins, que ce soit pour cibler un patient particulier ou pour analyser l’ensemble des données à une date donnée.</p>
+<h3 id="récapitulatif">Récapitulatif</h3>
 
-<h2 id="requête-pour-lensemble-des-patients-à-partir-dune-date-donnée">Requête pour l’ensemble des patients à partir d’une date donnée</h2>
+<table class="my-ig-table">
+  <thead>
+    <tr>
+      <th>Élément</th>
+      <th>Valeur</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Méthode</td>
+      <td><code class="language-plaintext highlighter-rouge">GET</code></td>
+    </tr>
+    <tr>
+      <td>Endpoint</td>
+      <td><code class="language-plaintext highlighter-rouge">/eai/request/fhir</code></td>
+    </tr>
+    <tr>
+      <td>URL de recette</td>
+      <td><code class="language-plaintext highlighter-rouge">https://eie-bridge-recette.nd.care/eai/request/fhir</code></td>
+    </tr>
+    <tr>
+      <td>Format</td>
+      <td>FHIR R4, JSON</td>
+    </tr>
+    <tr>
+      <td>Authentification</td>
+      <td><a href="authentification.html">Certificat client TLS</a></td>
+    </tr>
+  </tbody>
+</table>
 
-<h3 id="etape-1--requête-permettant-de-récupérer-les-patients-modifiés-depuis-la-dernière-interrogation">Etape 1:  Requête permettant de récupérer les patients modifiés depuis la dernière interrogation.</h3>
+<h3 id="exemple-de-requête">Exemple de requête</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-X</span> GET <span class="s2">"https://eie-bridge-recette.nd.care/eai/request/fhir/Patient?organization.identifier=130000000&amp;active=true&amp;family=BROWN&amp;given=HEMET&amp;birthdate=1940-03-08"</span> <span class="se">\</span>
+  <span class="nt">--cert-type</span> P12 <span class="se">\</span>
+  <span class="nt">--cert</span> client.p12 <span class="se">\</span>
+  <span class="nt">--pass</span> <span class="s2">"</span><span class="nv">$P12_PASSWORD</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">--cacert</span> ca-cert.pem
+</code></pre></div></div>
+
+<h3 id="requête-pour-lensemble-des-patients-à-partir-dune-date-donnée">Requête pour l’ensemble des patients à partir d’une date donnée</h3>
+
+<h4 id="patients-modifiés-depuis-la-dernière-interrogation">Patients modifiés depuis la dernière interrogation</h4>
+
 <p><strong>Endpoint :</strong> GET /Patient</p>
 
 <p><strong>URL :</strong> https://eie-bridge-recette.nd.care/eai/request/fhir/Patient/$everything?_type=Encounter,Appointment&amp;_lastUpdated=ge2025-10-28T00:00:00Z</p>
@@ -271,8 +323,9 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
   </tbody>
 </table>
 
-<h2 id="recherche-des-informations-du-patient-à-partir-de-ses-traits-didentité">Recherche des informations du patient à partir de ses traits d'identité</h2>
-<h3 id="etape-1--recherche-du-patient">Etape 1 : Recherche du patient</h3>
+<h3 id="recherche-des-informations-du-patient-à-partir-de-ses-traits-didentité">Recherche des informations du patient à partir de ses traits d'identité</h3>
+
+<h4 id="etape-1--recherche-du-patient">Etape 1 : Recherche du patient</h4>
 
 <p><strong>Endpoint :</strong> GET /Patient</p>
 
@@ -372,11 +425,11 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
 </span></code></pre></div></div>
 
-<h3 id="etape-2--récupération-de-lid-de-la-ressource-patient">Etape 2 : Récupération de l'ID de la ressource Patient</h3>
+<h4 id="etape-2--récupération-de-lid-de-la-ressource-patient">Etape 2 : Récupération de l'ID de la ressource Patient</h4>
 
 <p><strong>JSON Path :</strong> $.entry[0].resource.id</p>
 
-<h3 id="etape-3--récupération-des-séjours">Etape 3 : Récupération des séjours</h3>
+<h4 id="etape-3--récupération-des-séjours">Etape 3 : Récupération des séjours</h4>
 
 <p><strong>Endpoint :</strong> GET /Encounter</p>
 
@@ -493,7 +546,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
 </span></code></pre></div></div>
 
-<h3 id="etape-3--récupération-des-rendez-vous">Etape 3 : Récupération des rendez-vous</h3>
+<h4 id="etape-4--récupération-des-rendez-vous">Etape 4 : Récupération des rendez-vous</h4>
 
 <p><strong>Endpoint :</strong> GET /Appointment</p>
 
@@ -528,8 +581,10 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
 <p><strong>Exemple de requête :</strong></p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET https://eie-bridge-recette.nd.care/eai/request/fhir/Appointment?patient=3e495837-75f1-4de5-9c88-20f69cbe2108 **Exemple de retour :**
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET https://eie-bridge-recette.nd.care/eai/request/fhir/Appointment?patient=3e495837-75f1-4de5-9c88-20f69cbe2108
 </code></pre></div></div>
+
+<p><strong>Exemple de retour (format JSON) :</strong></p>
 
 <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
   </span><span class="nl">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bundle"</span><span class="p">,</span><span class="w">
@@ -622,59 +677,21 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div></div>
 
-<h2 id="codes-derreur-de-retour-courants">Codes d'erreur de retour courants</h2>
-
-<table class="my-ig-table">
-  <thead>
-    <tr>
-      <th>Code</th>
-      <th>Description</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>200</td>
-      <td>Succès</td>
-      <td>-</td>
-    </tr>
-    <tr>
-      <td>404</td>
-      <td>Ressource non trouvée</td>
-      <td>Vérifier les paramètres</td>
-    </tr>
-    <tr>
-      <td>400</td>
-      <td>Paramètres invalides</td>
-      <td>Corriger la syntaxe</td>
-    </tr>
-    <tr>
-      <td>500</td>
-      <td>Erreur serveur</td>
-      <td>Contacter l'équipe technique</td>
-    </tr>
-  </tbody>
-</table>
-
-<h1 id="notes-importantes">Notes importantes</h1>
+<h3 id="points-dattention">Points d'attention</h3>
 
 <ul>
-  <li>
-    <p>🏥 <strong>Serveur unique :</strong> Toutes les requêtes passent par le serveur EIE</p>
-  </li>
-  <li>
-    <p>🔍 <strong>Format de l'identifier :</strong> Le FINESS doit être intégré dans l'OID</p>
-  </li>
-  <li>
-    <p>📋 <strong>Workflow séquentiel :</strong> L'ID patient de l'étape 1 est requis pour les étapes 2 et 3</p>
-  </li>
+  <li><strong>Serveur unique :</strong> toutes les requêtes passent par le serveur EIE.</li>
+  <li><strong>Format de l'identifiant :</strong> le FINESS doit être intégré dans le système de l'identifiant.</li>
+  <li><strong>Enchaînement des étapes :</strong> l'ID du patient obtenu à l'étape 2 est requis pour les étapes 3 et 4.</li>
 </ul>
+
+<h3 id="abonnements">Abonnements</h3>
 
 <p>Les abonnements (subscriptions) en FHIR sont une fonctionnalité essentielle pour permettre une communication en temps réel entre les systèmes de santé. 
 Ils permettent à un système de s'abonner à des événements spécifiques, tels que la création, la mise à jour ou la suppression de ressources (par exemple, un patient).
 Lorsqu'un événement correspondant à l'abonnement se produit, une notification est automatiquement envoyée au système abonné, facilitant ainsi une réaction immédiate et une synchronisation efficace des données.</p>
 
-<h3 id="abonnement-patient-">Abonnement Patient :</h3>
+<h4 id="abonnement-patient">Abonnement Patient</h4>
 <p>Cette souscription permet d'être alerté en temps réel lorsqu'un nouveau patient actif est créé dans le système, en envoyant une requête HTTP à l'endpoint spécifié. Cela facilite la gestion proactive des nouveaux patients.</p>
 
 <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
@@ -849,18 +866,17 @@ Lorsqu'un événement correspondant à l'abonnement se produit, une notification
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div></div>
 
-<h3 id="abonnement-séjour-">Abonnement Séjour :</h3>
+<h4 id="abonnement-séjour">Abonnement Séjour</h4>
 <p>Cette souscription permet d'être alerté en temps réel lorsqu'un séjour est créé ou modifié avec un statut en cours ou planifié, en envoyant une requête HTTP à l'endpoint spécifié. Cela facilite la gestion proactive des séjours.</p>
 
 <p>Pour simplifier l'intégration dans les solutions logiciels tiers, le choix a été fait d'enrichir cette subscriptions avec les informations du patient.</p>
 
-<h3 id="abonnement-rendez-vous-">Abonnement Rendez-vous :</h3>
+<h4 id="abonnement-rendez-vous">Abonnement Rendez-vous</h4>
 <p>Cette souscription permet d'être alerté en temps réel lorsqu'un rendez-vous est créé (<em>booked</em>) ou avec un statut en attente (<em>pending</em>), en envoyant une requête HTTP à l'endpoint spécifié. Cela facilite la gestion proactive des rendez-vous.</p>
 
 <p>Pour simplifier l'intégration dans les solutions logiciels tiers, le choix a été fait d'enrichir cette subscriptions avec les informations du séjour et du patient.</p>
 
-<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="w">
-</span><span class="p">{</span><span class="w">
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
     </span><span class="nl">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Appointment"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"02f078c7-edc3-4384-a756-a6b61d45d2b3"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
@@ -948,6 +964,11 @@ Lorsqu'un événement correspondant à l'abonnement se produit, une notification
 
 </span></code></pre></div></div>
 
+<h3 id="règles-communes">Règles communes</h3>
+
+<p>Les certificats, l'en-tête <code class="language-plaintext highlighter-rouge">finess</code> et les codes de retour sont décrits dans la page <a href="authentification.html">Authentification et règles communes</a>.</p>
+
+
 
 
 </div>
@@ -966,7 +987,7 @@ Lorsqu'un événement correspondant à l'abonnement se produit, une notification
 
       <div class="inner-wrapper">
         <p>
-          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:19+0100">2026-12-22</span>
+          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:51+0100">2026-12-22</span>
           <br/>
           <span style="color: var(--footer-highlight-text-color)">
                       Links: <a style="color: var(--footer-hyperlink-text-color)" href="toc.html">Table of Contents</a> |

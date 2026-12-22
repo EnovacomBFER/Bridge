@@ -1,76 +1,66 @@
-# Réception des comptes rendus en JSON
+Ce service permet à un éditeur de transmettre des comptes rendus au format JSON via HTTPS. Bridge les transforme en messages HL7 MDM T02 (version 2.6) et les met à disposition de l'établissement demandeur et de l'établissement exécutant.
 
-## Présentation
+**Parcours du compte rendu :**
 
-L’interface permet de transmettre des comptes rendus au format JSON via HTTPS.
+<div style="text-align: center;" class="mermaid">
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#D1E0D7', 'actorBorder': '#003F3A', 'actorTextColor': '#003F3A', 'actorLineColor': '#003F3A', 'signalColor': '#003F3A', 'signalTextColor': '#222222', 'labelBoxBkgColor': '#D1E0D7', 'labelBoxBorderColor': '#003F3A', 'labelTextColor': '#003F3A', 'loopTextColor': '#003F3A'}}}%%
+sequenceDiagram
+    participant ED as Éditeur
+    participant B as Bridge
+    participant D as Établissement demandeur
+    participant X as Établissement exécutant
+    ED->>B: Envoie le compte rendu (POST JSON)
+    B->>B: Transforme en HL7 MDM T02
+    D->>B: Récupère puis supprime le compte rendu
+    X->>B: Récupère puis supprime le compte rendu
+</div>
 
+### Récapitulatif
 
-**Endpoint :** POST /eai/request/BRIDGE/JSON_CR
-
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_CR
-
-**Paramètres :**
-
-| Header      | Description                      | Format | obligatoire |
-|-------------|----------------------------------|--------|-------------|
-| finess | Finess géographique de l'établissement émetteur      | Texte  | ✅          |
-
-
-| Paramètre | Valeur |
+| Élément | Valeur |
 |---|---|
 | Méthode | `POST` |
 | Endpoint | `/eai/request/BRIDGE/JSON_CR` |
-| URL de recette | `https://eie-bridge-recette.nd.care` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_CR` |
 | Format | `application/json` |
-| Authentification | Certificat client TLS |
-| Identification de l’établissement | En-tête `finess` |
+| Authentification | [Certificat client TLS](authentification.html) |
+{: .my-ig-table}
 
+### En-têtes HTTP
 
-## En-têtes HTTP
+| En-tête | Valeur | Obligatoire |
+|---|---|:---:|
+| `Content-Type` | `application/json` | ✅ |
+| `Accept` | `application/json` | ✅ |
+| `finess` | FINESS géographique de l'établissement émetteur | ✅ |
+{: .my-ig-table}
 
-La requête doit être envoyée avec un certificat client valide et les en-têtes suivants :
-
-```http
-Content-Type: application/json
-Accept: application/json
-finess: <code FINESS de l'établissement>
-```
-
-Le nom exact de l’en-tête FINESS est à confirmer si l’environnement utilise une autre convention.
-
-## Exemple de requête avec certificat
-
-Exemple avec `curl` et des fichiers de certificat PEM :
-
-**Exemple de requête :**
+### Exemple de requête
 
 ```bash
-curl --request POST \
-  --url "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_CR" \
-  --cert client.crt \
-  --key client.key \
-  --header "Content-Type: application/json" \
-  --header "Accept: application/json" \
-  --header "finess: 123456789" \
+curl -X POST "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_CR" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "finess: 830000000" \
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem \
   --data @cr.json
 ```
 
-Si le certificat est fourni dans un fichier PKCS#12 (`.p12` ou `.pfx`), les options `curl` correspondantes peuvent varier selon la version et la configuration TLS.
+### Contenu à envoyer
 
-
-## Détail des paramètres
-
-
-### Document (obligatoire)
+#### Document (obligatoire)
 
 | Champ | Description |
 |---|---|
-| `creationDate` | Date de création du document. |
-| `content` | Compte rendu encodé en base 64. |
-| `mimeType` | application/pdf. |
+| `document.creationDate` | Date de création du document. |
+| `document.content` | Compte rendu encodé en base 64. |
+| `document.mimeType` | Type du document : `application/pdf`. |
+{: .my-ig-table}
 
-
-### Patient
+#### Patient
 
 | Champ | Description |
 |---|---|
@@ -82,10 +72,9 @@ Si le certificat est fourni dans un fichier PKCS#12 (`.p12` ou `.pfx`), les opti
 | `patient.birthplace` | Code INSEE du lieu de naissance, sur 5 caractères. |
 | `patient.sex` | Sexe codé `F`, `M` ou `O`. |
 | `patient.identifiers` | Liste d’identifiants contextuels, par exemple IPP, INS, RRI, numéro de sécurité sociale ou identifiant patient. |
+{: .my-ig-table}
 
-
-### Professionnel de santé
-
+#### Professionnel de santé
 
 | Champ | Description |
 |---|---|
@@ -93,6 +82,7 @@ Si le certificat est fourni dans un fichier PKCS#12 (`.p12` ou `.pfx`), les opti
 | `requestAuthor.lastname` | Nom du professionnel de santé demandeur. |
 | `responseAuthor.firstname` | Prénom du professionnel de santé exécutant. |
 | `responseAuthor.lastname` | Nom du professionnel de santé exécutant. |
+{: .my-ig-table}
 
 L’établissement (`healthcareProvider`) comprend :
 
@@ -107,10 +97,11 @@ Un identifiant contextuel peut comporter les propriétés suivantes :
 | `domain` | Domaine de l’identifiant. |
 | `assigner` | Organisme émetteur. |
 | `assignerURI` | URI de l’organisme émetteur. |
+{: .my-ig-table}
 
-## Exemple de structure de données
+#### Exemple de contenu
 
-L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d’un modèle à adapter : les valeurs `string` et `0` sont des exemples de types, pas nécessairement des valeurs métier valides.
+L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d’un modèle à adapter.
 
 ```json
 {
@@ -217,3 +208,7 @@ L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d�
 	}
 		}
 ```
+
+### Règles communes
+
+Les certificats, l'en-tête `finess` et les codes de retour sont décrits dans la page [Authentification et règles communes](authentification.html).

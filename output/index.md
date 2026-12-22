@@ -12,10 +12,22 @@
 
 ### Introduction
 
-Ce guide est fourni par Enovacom pour aider les éditeurs à comprendre :
+Ce guide est fourni par Enovacom pour aider les éditeurs et les établissements à comprendre :
 
 * comment les données sont modélisées en FHIR dans la solution BRIDGE.
-* comment utiliser l'API FHIR Bridge (récupération patient, séjour, rendez-vous)
+* comment utiliser les services Bridge, côté éditeur et côté établissement.
+
+### Les échanges en un coup d'œil
+
+Bridge relie les établissements et les éditeurs : ce que l'un envoie est mis à disposition de l'autre.
+
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#D1E0D7', 'actorBorder': '#003F3A', 'actorTextColor': '#003F3A', 'actorLineColor': '#003F3A', 'signalColor': '#003F3A', 'signalTextColor': '#222222', 'labelBoxBkgColor': '#D1E0D7', 'labelBoxBorderColor': '#003F3A', 'labelTextColor': '#003F3A', 'loopTextColor': '#003F3A'}}}%% sequenceDiagram participant S as Établissement participant B as Bridge participant E as Éditeur S->>B: Identités, séjours, rendez-vous (HL7 2.5) B->>E: Identités, séjours, rendez-vous (FHIR) E->>B: Actes (JSON) B->>S: Actes (HPRIM XML) E->>B: Comptes rendus (JSON) B->>S: Comptes rendus (HL7 MDM)
+
+| | | |
+| :--- | :--- | :--- |
+| Identités, séjours, rendez-vous | [Récupération (FHIR)](modeleEditeurGet.md) | [Envoi (HL7 2.5)](modeleEtab.md) |
+| Actes | [Envoi (JSON)](modeleEditeurPostActe.md) | [Récupération (HPRIM XML)](modeleEtabGetAndDeleteActe.md) |
+| Comptes rendus | [Envoi (JSON)](modeleEditeurPostJSONCR.md) | [Récupération (HL7 MDM)](modeleEtabGetAndDeleteCR.md) |
 
 ### Champ d'application
 
@@ -29,10 +41,12 @@ Ce document vise à expliciter la modélisation FHIR définie par Enovacom conce
 
 ### Construction du guide
 
-* L'onglet **Documentation** donne du détail sur les ressources FHIR utilisées et le modèle FHIR adopter dans la solution Bridge.
-* L'onglet **API** détaille les principales requêtes à utiliser pour échanger les données. Les différents codes retours HTTP y sont également détaillés.
-* L'onglet **Ressources de conformité** décrit les différents profils/extensions utilisés.
-* L'onglet **Autres ressources** donne accès à la spécification FHIR R4 et à une page de téléchargement donnant accès au package tgz des profils décrits dans ce guide.
+* L'onglet **Documentation générale** présente les ressources FHIR utilisées et le modèle FHIR adopté dans la solution Bridge.
+* L'onglet **Documentation des services API Editeurs** décrit les services destinés aux éditeurs.
+* L'onglet **Documentation des services API Etablissement** décrit les services destinés aux établissements.
+* La page [Authentification et règles communes](authentification.md), présente dans ces deux onglets, regroupe les certificats, l'en-tête `finess` et les codes de retour.
+* L'onglet **Ressources de conformité** décrit les différents profils et extensions utilisés.
+* L'onglet **Autres ressources** donne accès aux nouveautés du guide, au téléchargement du package des profils et aux spécifications FHIR R4 et FR Core.
 
 ### Standards utilisés
 
@@ -40,7 +54,7 @@ Ce Guide d’implémentation est basé sur la version Release 4 de HL7 FHIR. Il 
 
 Le mapping HL7v2 FHIR s'appuie sur les travaux réalisés par IHE France concernant le [profil PAM](https://www.interopsante.org/f/0684e0c5ee4f9e19c61fc1bffc7c133e38e3e975/Publication-IHE_FRANCE_PAM_National_Extension_v2.11.1.pdf) dans sa version 2.11.1.
 
-Les syntaxes retenue sont le JSON et le XML pour la représentation des ressources FHIR.
+Les syntaxes retenues sont le JSON et le XML pour la représentation des ressources FHIR.
 
 ### Auteurs et contributeurs
 
@@ -64,7 +78,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
   "name" : "EnovacomBridgeIG",
   "title" : "Guide D'implementation Bridge",
   "status" : "draft",
-  "date" : "2026-12-22T11:19:35+01:00",
+  "date" : "2026-12-22T11:51:50+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",
@@ -870,7 +884,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
           "valueUrl" : "authentification.html"
         }],
         "nameUrl" : "authentification.html",
-        "title" : "Authentification mutuelle TLS",
+        "title" : "Authentification et règles communes",
         "generation" : "markdown"
       },
       {
@@ -879,7 +893,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
           "valueUrl" : "modeleEditeurGet.html"
         }],
         "nameUrl" : "modeleEditeurGet.html",
-        "title" : "Modèle Editeur Requête FHIR",
+        "title" : "Récupération des identités, séjours et rendez-vous",
         "generation" : "markdown"
       },
       {
@@ -897,7 +911,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
           "valueUrl" : "modeleEditeurPostActe.html"
         }],
         "nameUrl" : "modeleEditeurPostActe.html",
-        "title" : "Modèle Editeur Post actes",
+        "title" : "Envoi des actes",
         "generation" : "markdown"
       },
       {
@@ -906,7 +920,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
           "valueUrl" : "modeleEditeurPostJSONCR.html"
         }],
         "nameUrl" : "modeleEditeurPostJSONCR.html",
-        "title" : "Modèle Editeur Post comptes rendus",
+        "title" : "Envoi des comptes rendus",
         "generation" : "markdown"
       },
       {
@@ -915,7 +929,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
           "valueUrl" : "modeleEtab.html"
         }],
         "nameUrl" : "modeleEtab.html",
-        "title" : "Modèle Etablissement",
+        "title" : "Envoi des identités, séjours et rendez-vous",
         "generation" : "markdown"
       },
       {
@@ -924,7 +938,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
           "valueUrl" : "modeleEtabGetAndDeleteActe.html"
         }],
         "nameUrl" : "modeleEtabGetAndDeleteActe.html",
-        "title" : "Modèle Etablissement Get actes",
+        "title" : "Récupération des actes",
         "generation" : "markdown"
       },
       {
@@ -933,7 +947,7 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
           "valueUrl" : "modeleEtabGetAndDeleteCR.html"
         }],
         "nameUrl" : "modeleEtabGetAndDeleteCR.html",
-        "title" : "Modèle Etablissement Get comptes rendus",
+        "title" : "Récupération des comptes rendus",
         "generation" : "markdown"
       },
       {
@@ -944,6 +958,15 @@ Les syntaxes retenue sont le JSON et le XML pour la représentation des ressourc
         "nameUrl" : "artifacts.html",
         "title" : "Artifacts",
         "generation" : "html"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name",
+          "valueUrl" : "nouveautes.html"
+        }],
+        "nameUrl" : "nouveautes.html",
+        "title" : "Nouveautés",
+        "generation" : "markdown"
       },
       {
         "extension" : [{

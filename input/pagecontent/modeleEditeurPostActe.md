@@ -1,63 +1,42 @@
-# Réception quotidienne des actes en JSON
+Ce service permet à un éditeur de transmettre quotidiennement des actes au format JSON via HTTPS.
 
-## Présentation
+### Récapitulatif
 
-L’interface permet de transmettre quotidiennement des actes au format JSON via HTTPS.
-
-
-**Endpoint :** POST /eai/request/BRIDGE/JSON_ACTE
-
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE
-
-**Paramètres :**
-
-| Header      | Description                      | Format | obligatoire |
-|-------------|----------------------------------|--------|-------------|
-| finess | Finess géographique de l'établissement émetteur      | Texte  | ✅   
-
-
-| Paramètre | Valeur |
+| Élément | Valeur |
 |---|---|
 | Méthode | `POST` |
 | Endpoint | `/eai/request/BRIDGE/JSON_ACTE` |
-| URL de recette | `https://eie-bridge-recette.nd.care |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE` |
 | Format | `application/json` |
-| Authentification | Certificat client TLS |
-| Identification de l’établissement | En-tête `finess` |
+| Authentification | [Certificat client TLS](authentification.html) |
+{: .my-ig-table}
 
+### En-têtes HTTP
 
-## En-têtes HTTP
+| En-tête | Valeur | Obligatoire |
+|---|---|:---:|
+| `Content-Type` | `application/json` | ✅ |
+| `Accept` | `application/json` | ✅ |
+| `finess` | FINESS géographique de l'établissement émetteur | ✅ |
+{: .my-ig-table}
 
-La requête doit être envoyée avec un certificat client valide et les en-têtes suivants :
-
-```http
-Content-Type: application/json
-Accept: application/json
-finess: <code FINESS de l'établissement>
-```
-
-Le nom exact de l’en-tête FINESS est à confirmer si l’environnement utilise une autre convention.
-
-## Exemple de requête avec certificat
-
-Exemple avec `curl` et des fichiers de certificat PEM :
-
-**Exemple de requête :**
+### Exemple de requête
 
 ```bash
-curl --request POST \
-  --url "https://eie-bridge-recette.nd.care/eai/request//BRIDGE/JSON_ACTE`" \
-  --cert client.crt \
-  --key client.key \
-  --header "Content-Type: application/json" \
-  --header "Accept: application/json" \
-  --header "finess: 123456789" \
+curl -X POST "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "finess: 830000000" \
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem \
   --data @acte.json
 ```
 
-Si le certificat est fourni dans un fichier PKCS#12 (`.p12` ou `.pfx`), les options `curl` correspondantes peuvent varier selon la version et la configuration TLS.
+### Contenu à envoyer
 
-## Champs obligatoires
+#### Champs obligatoires
 
 Les champs suivants sont obligatoires dans le JSON transmis :
 
@@ -69,9 +48,7 @@ Les champs suivants sont obligatoires dans le JSON transmis :
 
 Ces champs décrivent la lettre clé et les examens associés. Les autres propriétés nécessaires à la création d’un acte sont détaillées ci-dessous.
 
-## Détail des paramètres
-
-### Acte et examen
+#### Acte et examen
 
 | Champ | Description |
 |---|---|
@@ -84,8 +61,9 @@ Ces champs décrivent la lettre clé et les examens associés. Les autres propri
 | `encounterClass` | Classification du mode de prise en charge. |
 | `status` | Statut de l’acte. |
 | `source` | Identifiant contextuel permettant de retrouver la source à l’origine de l’acte, par exemple le numéro de rendez-vous. |
+{: .my-ig-table}
 
-### Patient
+#### Patient
 
 | Champ | Description |
 |---|---|
@@ -99,6 +77,7 @@ Ces champs décrivent la lettre clé et les examens associés. Les autres propri
 | `patient.sex` | Sexe codé `F`, `M` ou `O`. |
 | `patient.multiple_birth_order` | Ordre de naissance en cas de naissance multiple. |
 | `patient.identifiers` | Liste d’identifiants contextuels, par exemple IPP, INS, RRI, numéro de sécurité sociale ou identifiant patient. |
+{: .my-ig-table}
 
 Un identifiant contextuel peut comporter les propriétés suivantes :
 
@@ -108,8 +87,9 @@ Un identifiant contextuel peut comporter les propriétés suivantes :
 | `domain` | Domaine de l’identifiant. |
 | `assigner` | Organisme émetteur. |
 | `assignerURI` | URI de l’organisme émetteur. |
+{: .my-ig-table}
 
-### Professionnel réalisant l’acte
+#### Professionnel réalisant l’acte
 
 `performingPhysician` désigne le professionnel de santé réalisant l’acte. Pour un acte TLE, il s’agit du requis.
 
@@ -120,6 +100,7 @@ Un identifiant contextuel peut comporter les propriétés suivantes :
 | `performingPhysician.identifiers` | Identifiants contextuels : RPPS, ADELI ou identifiant du Practice de l’utilisateur. |
 | `performingPhysician.healthcareProvider` | Établissement d’appartenance du professionnel. |
 | `performingPhysician.healthcareService` | Service du professionnel ; pour un acte TLE, il s’agit de la communauté. |
+{: .my-ig-table}
 
 L’établissement (`healthcareProvider`) comprend :
 
@@ -131,7 +112,7 @@ Le service (`healthcareService`) comprend :
 - `name` : nom du service ;
 - `identifiers` : identifiants contextuels de l’annuaire.
 
-## Exemple de structure de données
+#### Exemple de contenu
 
 L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d’un modèle à adapter : les valeurs `string` et `0` sont des exemples de types, pas nécessairement des valeurs métier valides.
 
@@ -218,7 +199,7 @@ L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d�
 }
 ```
 
-## Exemple de structure de réponse
+### Réponse
 
 L’exemple suivant correspond à une structure de liste paginée. Il ne constitue pas un exemple de corps de requête à envoyer en `POST`.
 
@@ -325,3 +306,7 @@ L’exemple suivant correspond à une structure de liste paginée. Il ne constit
   ]
 }
 ```
+
+### Règles communes
+
+Les certificats, l'en-tête `finess` et les codes de retour sont décrits dans la page [Authentification et règles communes](authentification.html).

@@ -3,7 +3,7 @@
 <html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml" lang="en">
   <head>
     <meta content="text/html;charset=utf-8" http-equiv="Content-Type"/>
-    <title>Authentification mutuelle TLS - Guide D&#39;implementation Bridge v1.1.0</title>
+    <title>Authentification et règles communes - Guide D&#39;implementation Bridge v1.1.0</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="author" content="http://hl7.org/fhir"/>
@@ -103,10 +103,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="authentification.html">Authentification</a>
+        <a href="authentification.html">Authentification et règles communes</a>
       </li>
       <li>
-        <a href="modeleEditeurGet.html">Récupération des Identités/Séjours et des rendez-vous</a>
+        <a href="modeleEditeurGet.html">Récupération des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEditeurPostActe.html">Envoi des actes</a>
@@ -122,7 +122,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="modeleEtab.html">Envoi des Identités/séjours et des rendez-vous</a>
+        <a href="authentification.html">Authentification et règles communes</a>
+      </li>
+      <li>
+        <a href="modeleEtab.html">Envoi des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEtabGetAndDeleteActe.html">Récupération des actes</a>
@@ -140,6 +143,9 @@
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
+      <li>
+        <a href="nouveautes.html">Nouveautés</a>
+      </li>
       <li>
         <a href="other.html">Téléchargement</a>
       </li>
@@ -163,7 +169,7 @@
     <div id="segment-breadcrumb" class="segment">  <!-- segment-breadcrumb -->
       <div class="container">  <!-- container -->
         <ul class="breadcrumb">
-          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Authentification mutuelle TLS</b></li>
+          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Authentification et règles communes</b></li>
 
         </ul>
       </div>  <!-- /container -->
@@ -184,7 +190,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 </style>
 <div class="col-12">
   <!--ReleaseHeader--><p id="publish-box">Guide D'implementation Bridge - version de développement local (intégration continue v1.1.0) construite par les outils de publication FHIR (HL7® FHIR® Standard). Voir le <a href='https://enovacom.org/fhir/bridge/history.html'>répertoire des versions publiées</a></p><!--EndReleaseHeader-->
-  <h2>Authentification mutuelle TLS</h2>
+  <h2>Authentification et règles communes</h2>
   
 
 
@@ -203,51 +209,147 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 <ul id="markdown-toc">
   <li><a href="#principe" id="markdown-toc-principe">Principe</a></li>
   <li><a href="#certificats" id="markdown-toc-certificats">Certificats</a></li>
-  <li><a href="#implémentation-côté-client" id="markdown-toc-implémentation-côté-client">Implémentation côté client</a></li>
+  <li><a href="#exemple-de-requête" id="markdown-toc-exemple-de-requête">Exemple de requête</a></li>
+  <li><a href="#en-tete-finess" id="markdown-toc-en-tete-finess">En-tête finess</a></li>
+  <li><a href="#codes-de-retour" id="markdown-toc-codes-de-retour">Codes de retour</a></li>
 </ul>
 
 </div>
-<p>L'accès à l'API nécessite une <strong>authentification mutuelle TLS</strong> (mTLS) sur l'ensemble des endpoints HTTPS.</p>
+<p>Cette page regroupe les règles valables pour tous les services Bridge, éditeurs et établissements : certificats, en-tête <code class="language-plaintext highlighter-rouge">finess</code> et codes de retour.</p>
 
 <h3 id="principe">Principe</h3>
 
-<p>Les échanges utilisent le protocole <strong>TLS avec authentification mutuelle</strong> :</p>
+<p>L'accès à l'API nécessite une <strong>authentification mutuelle TLS</strong> (mTLS) sur l'ensemble des endpoints HTTPS :</p>
 
 <ul>
-  <li>Le <strong>serveur</strong> présente son certificat au client</li>
-  <li>Le <strong>client</strong> présente son certificat au serveur</li>
-  <li>Les deux certificats sont validés avant l'établissement de la connexion</li>
+  <li>le <strong>serveur</strong> présente son certificat au client ;</li>
+  <li>le <strong>client</strong> présente son certificat au serveur ;</li>
+  <li>les deux certificats sont validés avant l'établissement de la connexion.</li>
 </ul>
 
 <h3 id="certificats">Certificats</h3>
 
-<p>Les certificats X.509 nécessaires à l'authentification mutuelle sont <strong>fournis par Enovacom</strong>.</p>
+<p>Les certificats X.509 nécessaires à l'authentification mutuelle sont <strong>fournis par Enovacom</strong> et émis par l'<strong>IGC-Santé</strong>, l'infrastructure de gestion de clés de l'Agence du Numérique en Santé.</p>
 
-<p><strong>Caractéristiques</strong> :</p>
-<ul>
-  <li>Format : X.509 (PEM ou DER)</li>
-  <li>Algorithme : RSA 2048 bits minimum ou ECDSA</li>
-  <li>Autorité de certification : Enovacom PKI</li>
-</ul>
+<table class="my-ig-table">
+  <thead>
+    <tr>
+      <th>Caractéristique</th>
+      <th>Valeur</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Format</td>
+      <td>X.509, livré dans un fichier PKCS#12 (<code class="language-plaintext highlighter-rouge">.p12</code>)</td>
+    </tr>
+    <tr>
+      <td>Algorithme</td>
+      <td>RSA 2048 bits minimum ou ECDSA</td>
+    </tr>
+    <tr>
+      <td>Autorité de certification</td>
+      <td>IGC-Santé</td>
+    </tr>
+  </tbody>
+</table>
 
-<h3 id="implémentation-côté-client">Implémentation côté client</h3>
+<p>Pour se connecter à l'API, le client doit disposer des éléments suivants. Leurs noms sont repris dans tous les exemples de ce guide :</p>
 
-<h4 id="prérequis">Prérequis</h4>
+<table class="my-ig-table">
+  <thead>
+    <tr>
+      <th>Élément</th>
+      <th>Contenu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">client.p12</code></td>
+      <td>Certificat client et clé privée associée</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">P12_PASSWORD</code></td>
+      <td>Variable d'environnement contenant le mot de passe du fichier <code class="language-plaintext highlighter-rouge">.p12</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ca-cert.pem</code></td>
+      <td>Certificat de l'autorité de certification IGC-Santé</td>
+    </tr>
+  </tbody>
+</table>
 
-<p>Pour se connecter à l'API, le client doit disposer de :</p>
+<h3 id="exemple-de-requête">Exemple de requête</h3>
 
-<ol>
-  <li><strong>Certificat client</strong> (fourni par Enovacom)</li>
-  <li><strong>Clé privée</strong> associée au certificat</li>
-  <li><strong>Certificat de l'autorité de certification</strong> (CA) Enovacom</li>
-</ol>
-
-<h4 id="exemples-de-configuration">Exemples de configuration</h4>
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">--cert</span> client-cert.pem <span class="se">\</span>
-     <span class="nt">--key</span> client-key.pem <span class="se">\</span>
-     <span class="nt">--cacert</span> ca-cert.pem <span class="se">\</span>
-     https://api.example.com/fhir/Patient
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-X</span> GET <span class="s2">"https://eie-bridge-recette.nd.care/eai/request/fhir/Patient?active=true"</span> <span class="se">\</span>
+  <span class="nt">--cert-type</span> P12 <span class="se">\</span>
+  <span class="nt">--cert</span> client.p12 <span class="se">\</span>
+  <span class="nt">--pass</span> <span class="s2">"</span><span class="nv">$P12_PASSWORD</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">--cacert</span> ca-cert.pem
 </code></pre></div></div>
+
+<p>Le mot de passe est lu dans une variable d'environnement, pour ne pas l'écrire en clair dans la commande.</p>
+
+<p><strong>Alternative au format PEM :</strong> si l'outil utilisé n'accepte pas le format <code class="language-plaintext highlighter-rouge">.p12</code>, extraire le certificat et la clé privée, puis les fournir séparément.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl pkcs12 <span class="nt">-in</span> client.p12 <span class="nt">-clcerts</span> <span class="nt">-nokeys</span> <span class="nt">-out</span> client-cert.pem
+openssl pkcs12 <span class="nt">-in</span> client.p12 <span class="nt">-nocerts</span> <span class="nt">-out</span> client-key.pem
+
+curl <span class="nt">-X</span> GET <span class="s2">"https://eie-bridge-recette.nd.care/eai/request/fhir/Patient?active=true"</span> <span class="se">\</span>
+  <span class="nt">--cert</span> client-cert.pem <span class="se">\</span>
+  <span class="nt">--key</span> client-key.pem <span class="se">\</span>
+  <span class="nt">--cacert</span> ca-cert.pem
+</code></pre></div></div>
+
+<p>La clé privée extraite reste protégée par un mot de passe, demandé à chaque appel.</p>
+
+<h3 id="en-tete-finess">En-tête finess</h3>
+
+<p>L'en-tête HTTP <code class="language-plaintext highlighter-rouge">finess</code> identifie l'établissement concerné par son numéro FINESS géographique. Il est <strong>obligatoire</strong> sur tous les services dont l'adresse commence par <code class="language-plaintext highlighter-rouge">/eai/request/BRIDGE/</code>.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">finess: 830000000
+</span></code></pre></div></div>
+
+<p>Pour les requêtes FHIR (<code class="language-plaintext highlighter-rouge">/eai/request/fhir/</code>), l'établissement est précisé par le paramètre <code class="language-plaintext highlighter-rouge">organization.identifier</code> de la recherche de patient.</p>
+
+<h3 id="codes-de-retour">Codes de retour</h3>
+
+<table class="my-ig-table">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Description</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>200</td>
+      <td>Succès</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td>204</td>
+      <td>Aucun message disponible, ou message déjà supprimé (services de récupération des établissements)</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td>400</td>
+      <td>Paramètres invalides</td>
+      <td>Corriger la syntaxe</td>
+    </tr>
+    <tr>
+      <td>404</td>
+      <td>Ressource non trouvée</td>
+      <td>Vérifier les paramètres</td>
+    </tr>
+    <tr>
+      <td>500</td>
+      <td>Erreur serveur</td>
+      <td>Contacter l'équipe technique</td>
+    </tr>
+  </tbody>
+</table>
 
 
 
@@ -268,7 +370,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 
       <div class="inner-wrapper">
         <p>
-          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:19+0100">2026-12-22</span>
+          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:51+0100">2026-12-22</span>
           <br/>
           <span style="color: var(--footer-highlight-text-color)">
                       Links: <a style="color: var(--footer-hyperlink-text-color)" href="toc.html">Table of Contents</a> |

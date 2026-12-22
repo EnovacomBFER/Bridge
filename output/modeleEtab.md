@@ -1,42 +1,50 @@
-# Modèle Etablissement - Guide D'implementation Bridge v1.1.0
+# Envoi des identités, séjours et rendez-vous - Guide D'implementation Bridge v1.1.0
 
 * [**Table of Contents**](toc.md)
-* **Modèle Etablissement**
+* **Envoi des identités, séjours et rendez-vous**
 
-## Modèle Etablissement
+## Envoi des identités, séjours et rendez-vous
 
-La section ci-dessous explique comment un établissement peut envoyer un message ADT ou SIU HL7 2.5 via l'API Bridge. Vous y trouverez les étapes et les modalités pour transmettre ces messages conformément aux standards HL7, afin d'assurer une communication efficace et conforme avec le système cible.
+Ce service permet à un établissement d'envoyer ses identités, séjours et rendez-vous sous forme de messages HL7 2.5 (ADT ou SIU).
 
-## Envoi d'un message
+### Récapitulatif
 
-**Endpoint :** POST /eai/request/BRIDGE/ETABLISSEMENT/
+| | |
+| :--- | :--- |
+| Méthode | `POST` |
+| Endpoint | `/eai/request/BRIDGE/ETABLISSEMENT/` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/` |
+| Format | HL7 2.5 (`application/hl7-v2`) |
+| Authentification | [Certificat client TLS](authentification.md) |
 
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/
+### En-têtes HTTP
 
-**Paramètres :**
+| | | |
+| :--- | :--- | :--- |
+| `Content-Type` | `application/hl7-v2` | ✅ |
+| `finess` | FINESS géographique de l'établissement émetteur | ✅ |
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| finess | Finess géographique de l'établissement émetteur | Texte | ✅ |
-
-| | | | |
-| :--- | :--- | :--- | :--- |
-| Fichier HL7 | fichier de l'établissement | HL7 2.5 | ✅ |
-
-**Exemple de requête :**
+### Exemple de requête
 
 ```
-    curl -X POST https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ \
+curl -X POST "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/" \
   -H "Content-Type: application/hl7-v2" \
   -H "finess: 830000000" \
-  --cert /chemin/vers/certificat.pem \
-  --key /chemin/vers/cle_privee.pem \
-  --cacert /chemin/vers/ca_certificat.pem \
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem \
   --data-binary @message.hl7
 
 ```
 
-**Exemple de retour (format XML) :**
+### Contenu à envoyer
+
+Le corps de la requête contient le fichier HL7 2.5 de l'établissement (obligatoire).
+
+### Réponse
+
+**Message intégré (format XML) :**
 
 ```
 <enovacomMessage>
@@ -58,9 +66,12 @@ La section ci-dessous explique comment un établissement peut envoyer un message
       <Content-Type>application/fhir+json;charset=UTF-8</Content-Type>
       <Expires>0</Expires>
    </responseHeader>
-   <content>Retour de l'intégation dans la base patient en B64 ( format JSON ) </content>
+   <content>Retour de l'intégration dans la base patient en B64 ( format JSON ) </content>
 </enovacomMessage>
 
-
 ```
+
+### Règles communes
+
+Les certificats, l'en-tête `finess` et les codes de retour sont décrits dans la page [Authentification et règles communes](authentification.md).
 

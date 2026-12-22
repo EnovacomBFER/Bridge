@@ -3,7 +3,7 @@
 <html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml" lang="en">
   <head>
     <meta content="text/html;charset=utf-8" http-equiv="Content-Type"/>
-    <title>Modèle Editeur Post actes - Guide D&#39;implementation Bridge v1.1.0</title>
+    <title>Envoi des actes - Guide D&#39;implementation Bridge v1.1.0</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="author" content="http://hl7.org/fhir"/>
@@ -103,10 +103,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="authentification.html">Authentification</a>
+        <a href="authentification.html">Authentification et règles communes</a>
       </li>
       <li>
-        <a href="modeleEditeurGet.html">Récupération des Identités/Séjours et des rendez-vous</a>
+        <a href="modeleEditeurGet.html">Récupération des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEditeurPostActe.html">Envoi des actes</a>
@@ -122,7 +122,10 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a href="modeleEtab.html">Envoi des Identités/séjours et des rendez-vous</a>
+        <a href="authentification.html">Authentification et règles communes</a>
+      </li>
+      <li>
+        <a href="modeleEtab.html">Envoi des identités, séjours et rendez-vous</a>
       </li>
       <li>
         <a href="modeleEtabGetAndDeleteActe.html">Récupération des actes</a>
@@ -140,6 +143,9 @@
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
+      <li>
+        <a href="nouveautes.html">Nouveautés</a>
+      </li>
       <li>
         <a href="other.html">Téléchargement</a>
       </li>
@@ -163,7 +169,7 @@
     <div id="segment-breadcrumb" class="segment">  <!-- segment-breadcrumb -->
       <div class="container">  <!-- container -->
         <ul class="breadcrumb">
-          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Modèle Editeur Post actes</b></li>
+          <li><a href='toc.html'><b>Table of Contents</b></a></li><li><b>Envoi des actes</b></li>
 
         </ul>
       </div>  <!-- /container -->
@@ -184,7 +190,7 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
 </style>
 <div class="col-12">
   <!--ReleaseHeader--><p id="publish-box">Guide D'implementation Bridge - version de développement local (intégration continue v1.1.0) construite par les outils de publication FHIR (HL7® FHIR® Standard). Voir le <a href='https://enovacom.org/fhir/bridge/history.html'>répertoire des versions publiées</a></p><!--EndReleaseHeader-->
-  <h2>Modèle Editeur Post actes</h2>
+  <h2>Envoi des actes</h2>
   
 
 
@@ -201,94 +207,95 @@ h6:before{color:silver;counter-increment:more-detail;content:var(--heading-prefi
     <p><!-- white space is critical inside of capture --></p>
 <div class="markdown-toc">
 <ul id="markdown-toc">
-  <li><a href="#réception-quotidienne-des-actes-en-json" id="markdown-toc-réception-quotidienne-des-actes-en-json">Réception quotidienne des actes en JSON</a>    <ul>
-      <li><a href="#présentation" id="markdown-toc-présentation">Présentation</a></li>
-      <li><a href="#en-têtes-http" id="markdown-toc-en-têtes-http">En-têtes HTTP</a></li>
-      <li><a href="#exemple-de-requête-avec-certificat" id="markdown-toc-exemple-de-requête-avec-certificat">Exemple de requête avec certificat</a></li>
-      <li><a href="#champs-obligatoires" id="markdown-toc-champs-obligatoires">Champs obligatoires</a></li>
-      <li><a href="#détail-des-paramètres" id="markdown-toc-détail-des-paramètres">Détail des paramètres</a>        <ul>
-          <li><a href="#acte-et-examen" id="markdown-toc-acte-et-examen">Acte et examen</a></li>
-          <li><a href="#patient" id="markdown-toc-patient">Patient</a></li>
-          <li><a href="#professionnel-réalisant-lacte" id="markdown-toc-professionnel-réalisant-lacte">Professionnel réalisant l’acte</a></li>
-        </ul>
-      </li>
-      <li><a href="#exemple-de-structure-de-données" id="markdown-toc-exemple-de-structure-de-données">Exemple de structure de données</a></li>
-      <li><a href="#exemple-de-structure-de-réponse" id="markdown-toc-exemple-de-structure-de-réponse">Exemple de structure de réponse</a></li>
-    </ul>
-  </li>
+  <li><a href="#récapitulatif" id="markdown-toc-récapitulatif">Récapitulatif</a></li>
+  <li><a href="#en-têtes-http" id="markdown-toc-en-têtes-http">En-têtes HTTP</a></li>
+  <li><a href="#exemple-de-requête" id="markdown-toc-exemple-de-requête">Exemple de requête</a></li>
+  <li><a href="#contenu-à-envoyer" id="markdown-toc-contenu-à-envoyer">Contenu à envoyer</a></li>
+  <li><a href="#réponse" id="markdown-toc-réponse">Réponse</a></li>
+  <li><a href="#règles-communes" id="markdown-toc-règles-communes">Règles communes</a></li>
 </ul>
 
 </div>
-<h1 id="réception-quotidienne-des-actes-en-json">Réception quotidienne des actes en JSON</h1>
+<p>Ce service permet à un éditeur de transmettre quotidiennement des actes au format JSON via HTTPS.</p>
 
-<h2 id="présentation">Présentation</h2>
+<h3 id="récapitulatif">Récapitulatif</h3>
 
-<p>L’interface permet de transmettre quotidiennement des actes au format JSON via HTTPS.</p>
-
-<p><strong>Endpoint :</strong> POST /eai/request/BRIDGE/JSON_ACTE</p>
-
-<p><strong>URL :</strong> https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE</p>
-
-<p><strong>Paramètres :</strong></p>
-
-<table>
+<table class="my-ig-table">
   <thead>
     <tr>
-      <th>Header</th>
-      <th>Description</th>
-      <th>Format</th>
-      <th>obligatoire</th>
+      <th>Élément</th>
+      <th>Valeur</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>finess</td>
-      <td>Finess géographique de l'établissement émetteur</td>
-      <td>Texte</td>
-      <td>✅</td>
+      <td>Méthode</td>
+      <td><code class="language-plaintext highlighter-rouge">POST</code></td>
+    </tr>
+    <tr>
+      <td>Endpoint</td>
+      <td><code class="language-plaintext highlighter-rouge">/eai/request/BRIDGE/JSON_ACTE</code></td>
+    </tr>
+    <tr>
+      <td>URL de recette</td>
+      <td><code class="language-plaintext highlighter-rouge">https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE</code></td>
+    </tr>
+    <tr>
+      <td>Format</td>
+      <td><code class="language-plaintext highlighter-rouge">application/json</code></td>
+    </tr>
+    <tr>
+      <td>Authentification</td>
+      <td><a href="authentification.html">Certificat client TLS</a></td>
     </tr>
   </tbody>
 </table>
 
-<p>| Paramètre | Valeur |
-|—|—|
-| Méthode | <code class="language-plaintext highlighter-rouge">POST</code> |
-| Endpoint | <code class="language-plaintext highlighter-rouge">/eai/request/BRIDGE/JSON_ACTE</code> |
-| URL de recette | <code class="language-plaintext highlighter-rouge">https://eie-bridge-recette.nd.care |
-| Format | </code>application/json<code class="language-plaintext highlighter-rouge"> |
-| Authentification | Certificat client TLS |
-| Identification de l’établissement | En-tête </code>finess` |</p>
+<h3 id="en-têtes-http">En-têtes HTTP</h3>
 
-<h2 id="en-têtes-http">En-têtes HTTP</h2>
+<table class="my-ig-table">
+  <thead>
+    <tr>
+      <th>En-tête</th>
+      <th>Valeur</th>
+      <th style="text-align: center">Obligatoire</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Content-Type</code></td>
+      <td><code class="language-plaintext highlighter-rouge">application/json</code></td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Accept</code></td>
+      <td><code class="language-plaintext highlighter-rouge">application/json</code></td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">finess</code></td>
+      <td>FINESS géographique de l'établissement émetteur</td>
+      <td style="text-align: center">✅</td>
+    </tr>
+  </tbody>
+</table>
 
-<p>La requête doit être envoyée avec un certificat client valide et les en-têtes suivants :</p>
+<h3 id="exemple-de-requête">Exemple de requête</h3>
 
-<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">Content-Type: application/json
-Accept: application/json
-finess: &lt;code FINESS de l'établissement&gt;
-</span></code></pre></div></div>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-X</span> POST <span class="s2">"https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_ACTE"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/json"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"finess: 830000000"</span> <span class="se">\</span>
+  <span class="nt">--cert-type</span> P12 <span class="se">\</span>
+  <span class="nt">--cert</span> client.p12 <span class="se">\</span>
+  <span class="nt">--pass</span> <span class="s2">"</span><span class="nv">$P12_PASSWORD</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">--cacert</span> ca-cert.pem <span class="se">\</span>
+  <span class="nt">--data</span> @acte.json
+</code></pre></div></div>
 
-<p>Le nom exact de l’en-tête FINESS est à confirmer si l’environnement utilise une autre convention.</p>
+<h3 id="contenu-à-envoyer">Contenu à envoyer</h3>
 
-<h2 id="exemple-de-requête-avec-certificat">Exemple de requête avec certificat</h2>
-
-<p>Exemple avec <code class="language-plaintext highlighter-rouge">curl</code> et des fichiers de certificat PEM :</p>
-
-<p><strong>Exemple de requête :</strong></p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">--request</span> POST <span class="se">\</span>
-  <span class="nt">--url</span> <span class="s2">"https://eie-bridge-recette.nd.care/eai/request//BRIDGE/JSON_ACTE</span><span class="sb">`</span><span class="s2">" </span><span class="se">\</span><span class="s2">
-  --cert client.crt </span><span class="se">\</span><span class="s2">
-  --key client.key </span><span class="se">\</span><span class="s2">
-  --header "</span>Content-Type: application/json<span class="s2">" </span><span class="se">\</span><span class="s2">
-  --header "</span>Accept: application/json<span class="s2">" </span><span class="se">\</span><span class="s2">
-  --header "</span>finess: 123456789<span class="s2">" </span><span class="se">\</span><span class="s2">
-  --data @acte.json
-</span></code></pre></div></div>
-
-<p>Si le certificat est fourni dans un fichier PKCS#12 (<code class="language-plaintext highlighter-rouge">.p12</code> ou <code class="language-plaintext highlighter-rouge">.pfx</code>), les options <code class="language-plaintext highlighter-rouge">curl</code> correspondantes peuvent varier selon la version et la configuration TLS.</p>
-
-<h2 id="champs-obligatoires">Champs obligatoires</h2>
+<h4 id="champs-obligatoires">Champs obligatoires</h4>
 
 <p>Les champs suivants sont obligatoires dans le JSON transmis :</p>
 
@@ -302,11 +309,9 @@ finess: &lt;code FINESS de l'établissement&gt;
 
 <p>Ces champs décrivent la lettre clé et les examens associés. Les autres propriétés nécessaires à la création d’un acte sont détaillées ci-dessous.</p>
 
-<h2 id="détail-des-paramètres">Détail des paramètres</h2>
+<h4 id="acte-et-examen">Acte et examen</h4>
 
-<h3 id="acte-et-examen">Acte et examen</h3>
-
-<table>
+<table class="my-ig-table">
   <thead>
     <tr>
       <th>Champ</th>
@@ -353,9 +358,9 @@ finess: &lt;code FINESS de l'établissement&gt;
   </tbody>
 </table>
 
-<h3 id="patient">Patient</h3>
+<h4 id="patient">Patient</h4>
 
-<table>
+<table class="my-ig-table">
   <thead>
     <tr>
       <th>Champ</th>
@@ -408,7 +413,7 @@ finess: &lt;code FINESS de l'établissement&gt;
 
 <p>Un identifiant contextuel peut comporter les propriétés suivantes :</p>
 
-<table>
+<table class="my-ig-table">
   <thead>
     <tr>
       <th>Champ</th>
@@ -435,11 +440,11 @@ finess: &lt;code FINESS de l'établissement&gt;
   </tbody>
 </table>
 
-<h3 id="professionnel-réalisant-lacte">Professionnel réalisant l’acte</h3>
+<h4 id="professionnel-réalisant-lacte">Professionnel réalisant l’acte</h4>
 
 <p><code class="language-plaintext highlighter-rouge">performingPhysician</code> désigne le professionnel de santé réalisant l’acte. Pour un acte TLE, il s’agit du requis.</p>
 
-<table>
+<table class="my-ig-table">
   <thead>
     <tr>
       <th>Champ</th>
@@ -484,7 +489,7 @@ finess: &lt;code FINESS de l'établissement&gt;
   <li><code class="language-plaintext highlighter-rouge">identifiers</code> : identifiants contextuels de l’annuaire.</li>
 </ul>
 
-<h2 id="exemple-de-structure-de-données">Exemple de structure de données</h2>
+<h4 id="exemple-de-contenu">Exemple de contenu</h4>
 
 <p>L’exemple ci-dessous reprend la structure des objets attendus. Il s’agit d’un modèle à adapter : les valeurs <code class="language-plaintext highlighter-rouge">string</code> et <code class="language-plaintext highlighter-rouge">0</code> sont des exemples de types, pas nécessairement des valeurs métier valides.</p>
 
@@ -570,7 +575,7 @@ finess: &lt;code FINESS de l'établissement&gt;
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div></div>
 
-<h2 id="exemple-de-structure-de-réponse">Exemple de structure de réponse</h2>
+<h3 id="réponse">Réponse</h3>
 
 <p>L’exemple suivant correspond à une structure de liste paginée. Il ne constitue pas un exemple de corps de requête à envoyer en <code class="language-plaintext highlighter-rouge">POST</code>.</p>
 
@@ -677,6 +682,11 @@ finess: &lt;code FINESS de l'établissement&gt;
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div></div>
 
+<h3 id="règles-communes">Règles communes</h3>
+
+<p>Les certificats, l'en-tête <code class="language-plaintext highlighter-rouge">finess</code> et les codes de retour sont décrits dans la page <a href="authentification.html">Authentification et règles communes</a>.</p>
+
+
 
 
 </div>
@@ -695,7 +705,7 @@ finess: &lt;code FINESS de l'établissement&gt;
 
       <div class="inner-wrapper">
         <p>
-          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:19+0100">2026-12-22</span>
+          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Tue, Dec 22, 2026 11:51+0100">2026-12-22</span>
           <br/>
           <span style="color: var(--footer-highlight-text-color)">
                       Links: <a style="color: var(--footer-hyperlink-text-color)" href="toc.html">Table of Contents</a> |

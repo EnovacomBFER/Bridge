@@ -1,33 +1,64 @@
-La section ci-dessous explique comment un établissement peut récupérer la facturation d'acte en format HPRIM XML via l'API Bridge. Vous y trouverez les étapes et les modalités pour récupérer ces messages conformément aux standards HL7, afin d'assurer une communication efficace et conforme avec le système cible.
+Ce service permet à un établissement de récupérer la facturation des actes au format HPRIM XML.
 
-La récupération d'un message HPRIM XML et sa suppression libère l'accès au message suivant. Ce processus est à répéter jusqu'à obtention de la totalité des factures.
+**Déroulement :**
 
-## Récupération d'un message HPRIM XML
+<div style="text-align: center;" class="mermaid">
+%%{init: {'theme': 'base', 'themeVariables': {'actorBkg': '#D1E0D7', 'actorBorder': '#003F3A', 'actorTextColor': '#003F3A', 'actorLineColor': '#003F3A', 'signalColor': '#003F3A', 'signalTextColor': '#222222', 'labelBoxBkgColor': '#D1E0D7', 'labelBoxBorderColor': '#003F3A', 'labelTextColor': '#003F3A', 'loopTextColor': '#003F3A'}}}%%
+sequenceDiagram
+    participant E as Établissement
+    participant B as Bridge
+    loop Tant qu'un message est disponible
+        E->>B: Récupère le message (GET)
+        B-->>E: Message
+        E->>B: Supprime le message (DELETE)
+        B-->>E: Confirmation
+    end
+    E->>B: Récupère le message (GET)
+    B-->>E: Aucun message (204)
+</div>
 
-**Endpoint :** GET /eai/request/BRIDGE/ETABLISSEMENT/ACTE
+La récupération s'effectue message par message :
 
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE
+1. récupérer le message disponible ;
+2. le supprimer, ce qui libère l'accès au message suivant ;
+3. recommencer jusqu'à ce qu'il n'y ait plus de message.
 
-**Paramètres :**
+### Récupération d'un message HPRIM XML
 
-| Header      | Description                      | Format | obligatoire |
-|-------------|----------------------------------|--------|-------------|
-| finess | Finess géographique de l'établissement émetteur      | Texte  | ✅          |
+#### Récapitulatif
 
+| Élément | Valeur |
+|---|---|
+| Méthode | `GET` |
+| Endpoint | `/eai/request/BRIDGE/ETABLISSEMENT/ACTE` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE` |
+| Format | HPRIM XML, dans une enveloppe XML |
+| Authentification | [Certificat client TLS](authentification.html) |
+{: .my-ig-table}
 
-**Exemple de requête :**
+#### En-têtes HTTP
 
-``` bash
-    curl -X GET https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE \
+| En-tête | Valeur | Obligatoire |
+|---|---|:---:|
+| `finess` | FINESS géographique de l'établissement qui récupère les messages | ✅ |
+{: .my-ig-table}
+
+#### Exemple de requête
+
+```bash
+curl -X GET "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE" \
   -H "finess: 830000000" \
-  --cert /chemin/vers/certificat.pem \
-  --key /chemin/vers/cle_privee.pem \
-  --cacert /chemin/vers/ca_certificat.pem
-
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem
 ```
 
-**Exemple de retour si un fichier est présent (format XML) :**
-``` xml
+#### Réponse
+
+**Un message est présent (format XML) :**
+
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <enovacomMessage>
 	<rows>
@@ -48,12 +79,11 @@ La récupération d'un message HPRIM XML et sa suppression libère l'accès au m
 		<content>ContenuFichierHPRIM-XML</content>
 	</rows>
 </enovacomMessage>
-
 ```
 
+**Plus aucun message présent (format XML) :**
 
-**Exemple de retour si plus aucun fichier présent (format XML) :**
-``` xml
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <enovacomMessage>
 	<rows>
@@ -66,37 +96,46 @@ La récupération d'un message HPRIM XML et sa suppression libère l'accès au m
 		</responseHeader>
 	</rows>
 </enovacomMessage>
-
 ```
 
-## Suppression d'un message HPRIM XML
+### Suppression d'un message HPRIM XML
 
-**Endpoint :** DELETE /eai/request/BRIDGE/ETABLISSEMENT/ACTE/NomDuFichier
+#### Récapitulatif
 
-**URL :** https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE/NomDuFichier
+| Élément | Valeur |
+|---|---|
+| Méthode | `DELETE` |
+| Endpoint | `/eai/request/BRIDGE/ETABLISSEMENT/ACTE/NomDuFichier` |
+| URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE/NomDuFichier` |
+| Format | XML (réponse) |
+| Authentification | [Certificat client TLS](authentification.html) |
+{: .my-ig-table}
 
-**Paramètres :**
+`NomDuFichier` est le nom indiqué dans l'élément `Content-disposition` de la réponse de récupération.
 
-| Header      | Description                      | Format | obligatoire |
-|-------------|----------------------------------|--------|-------------|
-| finess | Finess géographique de l'établissement émetteur      | Texte  | ✅          |
+#### En-têtes HTTP
 
+| En-tête | Valeur | Obligatoire |
+|---|---|:---:|
+| `finess` | FINESS géographique de l'établissement qui récupère les messages | ✅ |
+{: .my-ig-table}
 
+#### Exemple de requête
 
-
-**Exemple de requête :**
-
-``` bash
-    curl -X DELETE https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE/NomDuFichier \
+```bash
+curl -X DELETE "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE/NomDuFichier" \
   -H "finess: 830000000" \
-  --cert /chemin/vers/certificat.pem \
-  --key /chemin/vers/cle_privee.pem \
-  --cacert /chemin/vers/ca_certificat.pem
-
+  --cert-type P12 \
+  --cert client.p12 \
+  --pass "$P12_PASSWORD" \
+  --cacert ca-cert.pem
 ```
 
-**Exemple de retour si fichier supprimé (format XML) :**
-``` xml
+#### Réponse
+
+**Message supprimé (format XML) :**
+
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <enovacomMessage>
 	<rows>
@@ -110,11 +149,11 @@ La récupération d'un message HPRIM XML et sa suppression libère l'accès au m
 		<content>Fichier NomDuFichier supprimé</content>
 	</rows>
 </enovacomMessage>
-
 ```
 
-**Exemple de retour si fichier déjà supprimé (format XML) :**
-``` xml
+**Message déjà supprimé (format XML) :**
+
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <enovacomMessage>
 	<rows>
@@ -127,5 +166,8 @@ La récupération d'un message HPRIM XML et sa suppression libère l'accès au m
 		</responseHeader>
 	</rows>
 </enovacomMessage>
-
 ```
+
+### Règles communes
+
+Les certificats, l'en-tête `finess` et les codes de retour sont décrits dans la page [Authentification et règles communes](authentification.html).

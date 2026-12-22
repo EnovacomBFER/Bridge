@@ -26,7 +26,7 @@ Paramètre de recherche pour récupérer une ressource Appointment par la salle 
   "version" : "1.1.0",
   "name" : "actor-identifier",
   "status" : "active",
-  "date" : "2026-12-22T11:19:35+01:00",
+  "date" : "2026-12-22T11:51:50+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",
