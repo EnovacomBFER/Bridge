@@ -9,7 +9,7 @@
 | | |
 | :--- | :--- |
 | *Official URL*:https://enovacom.org/fhir/bridge/StructureDefinition/enovacom-patient-creation-date | *Version*:1.1.0 |
-| Draft as of 2026-12-23 | *Computable Name*:PatientCreationDate |
+| Draft as of 2026-12-22 | *Computable Name*:PatientCreationDate |
 
 This extension allowos to know the patient's resource creation date .Extension permettant de connaître la date de création de la ressource Patient.
 
@@ -48,7 +48,7 @@ Other representations of profile: [CSV](StructureDefinition-PatientCreationDate.
   "name" : "PatientCreationDate",
   "title" : "Extension Enovacom Patient Creation Date",
   "status" : "draft",
-  "date" : "2026-12-23T09:51:21+01:00",
+  "date" : "2026-12-22T11:51:50+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",

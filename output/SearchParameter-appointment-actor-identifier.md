@@ -9,7 +9,7 @@
 | | |
 | :--- | :--- |
 | *Official URL*:https://enovacom.org/fhir/SearchParameter/appointment-actor-identifier | *Version*:1.1.0 |
-| Active as of 2026-12-23 | *Computable Name*:actor-identifier |
+| Active as of 2026-12-22 | *Computable Name*:actor-identifier |
 
  
 Paramètre de recherche pour récupérer une ressource Appointment par la salle de réalisation de l'acte du rendez-vous. 
@@ -26,7 +26,7 @@ Paramètre de recherche pour récupérer une ressource Appointment par la salle 
   "version" : "1.1.0",
   "name" : "actor-identifier",
   "status" : "active",
-  "date" : "2026-12-23T09:51:21+01:00",
+  "date" : "2026-12-22T11:51:50+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",

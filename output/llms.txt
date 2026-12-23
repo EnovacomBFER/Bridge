@@ -3,8 +3,6 @@
 ## Pages
 
 * [Accueil - Enovacom Bridge](index.md)
-* [Enovacom Bridge - Explorateur d'API](api-explorer.md)
-* [Explorateur d'API et collections de test](apiExplorer.md)
 * [Artifacts](artifacts.md)
 * [Authentification et règles communes](authentification.md)
 * [Documentation](documentation.md)
