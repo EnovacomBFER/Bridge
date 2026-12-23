@@ -1,0 +1,1739 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Enovacom Bridge - API",
+    "version": "1.1.0",
+    "description": "Contrat des services Bridge, côté **éditeurs** et côté **établissements**.\n\nCe document reprend les pages de services du [guide d'implémentation Bridge](https://enovacombfer.github.io/Bridge/output/index.html), qui reste la référence fonctionnelle.\n\n**Authentification :** certificat client TLS (mTLS) fourni par Enovacom. Les appels de test se font depuis Postman, Bruno ou Insomnia avec ce certificat ; l'explorateur est en lecture seule.\n\n**Bac à sable :** les données sont fictives. L'adresse contient « recette » pour des raisons historiques.",
+    "contact": {
+      "name": "Enovacom",
+      "url": "https://www.enovacom.com"
+    }
+  },
+  "externalDocs": {
+    "description": "Guide d'implémentation Bridge",
+    "url": "https://enovacombfer.github.io/Bridge/output/index.html"
+  },
+  "servers": [
+    {
+      "url": "https://eie-bridge-recette.nd.care/eai/request",
+      "description": "Bac à sable"
+    }
+  ],
+  "security": [
+    {
+      "certificatClient": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Éditeur - Récupération FHIR",
+      "description": "Identités, séjours et rendez-vous au format FHIR R4."
+    },
+    {
+      "name": "Éditeur - Envoi des actes"
+    },
+    {
+      "name": "Éditeur - Envoi des comptes rendus"
+    },
+    {
+      "name": "Établissement - Envoi des identités, séjours et rendez-vous"
+    },
+    {
+      "name": "Établissement - Récupération des actes"
+    },
+    {
+      "name": "Établissement - Récupération des comptes rendus"
+    }
+  ],
+  "paths": {
+    "/fhir/Patient": {
+      "get": {
+        "tags": [
+          "Éditeur - Récupération FHIR"
+        ],
+        "operationId": "rechercherPatient",
+        "summary": "Rechercher un patient à partir de ses traits d'identité",
+        "description": "Étape 1 du parcours « patient précis ». L'`id` du patient retourné sert aux recherches de séjours et de rendez-vous.",
+        "parameters": [
+          {
+            "name": "organization.identifier",
+            "in": "query",
+            "required": true,
+            "description": "FINESS géographique de l'établissement.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "130000000"
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "required": true,
+            "description": "Indicateur de validité du patient (patient maître).",
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
+          },
+          {
+            "name": "family",
+            "in": "query",
+            "description": "Nom de famille.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "BROWN"
+          },
+          {
+            "name": "given",
+            "in": "query",
+            "description": "Prénom.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "HEMET"
+          },
+          {
+            "name": "birthdate",
+            "in": "query",
+            "description": "Date de naissance (AAAA-MM-JJ).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "1940-03-08"
+          },
+          {
+            "name": "identifier",
+            "in": "query",
+            "description": "INS : `urn:oid:1.2.250.1.213.1.4.8|<valeur>`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "urn:oid:1.2.250.1.213.1.4.8|120034804500400"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bundle de ressources Patient.",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FhirBundle"
+                },
+                "example": {
+                  "resourceType": "Bundle",
+                  "total": 1,
+                  "entry": [
+                    {
+                      "resource": {
+                        "resourceType": "Patient",
+                        "id": "3e495837-75f1-4de5-9c88-20f69cbe2108",
+                        "identifier": [
+                          {
+                            "system": "http://EnovacomBridge.com/130000000/identifiers/patient",
+                            "value": "000060559227"
+                          }
+                        ],
+                        "active": true,
+                        "name": [
+                          {
+                            "use": "official",
+                            "family": "BROWN",
+                            "given": [
+                              "HEMET"
+                            ]
+                          }
+                        ],
+                        "gender": "male",
+                        "birthDate": "1940-03-08"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "404": {
+            "description": "Ressource non trouvée : vérifier les paramètres."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/fhir/Patient/$everything": {
+      "get": {
+        "tags": [
+          "Éditeur - Récupération FHIR"
+        ],
+        "operationId": "patientsModifiesDepuis",
+        "summary": "Récupérer les données modifiées depuis une date",
+        "description": "Toutes les données créées ou modifiées depuis la date indiquée.",
+        "parameters": [
+          {
+            "name": "_type",
+            "in": "query",
+            "description": "Types de ressources à inclure.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Encounter,Appointment"
+          },
+          {
+            "name": "_lastUpdated",
+            "in": "query",
+            "description": "Date de début, préfixée par `ge`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ge2025-10-28T00:00:00Z"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bundle des ressources modifiées.",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FhirBundle"
+                },
+                "example": {
+                  "resourceType": "Bundle",
+                  "type": "searchset",
+                  "total": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/fhir/Encounter": {
+      "get": {
+        "tags": [
+          "Éditeur - Récupération FHIR"
+        ],
+        "operationId": "rechercherSejours",
+        "summary": "Récupérer les séjours d'un patient",
+        "parameters": [
+          {
+            "name": "patient",
+            "in": "query",
+            "required": true,
+            "description": "`id` de la ressource Patient.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "3e495837-75f1-4de5-9c88-20f69cbe2108"
+          },
+          {
+            "name": "location-identifier",
+            "in": "query",
+            "required": true,
+            "description": "Identifiant métier de l'unité.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bundle de ressources Encounter.",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FhirBundle"
+                },
+                "example": {
+                  "resourceType": "Bundle",
+                  "total": 1,
+                  "entry": [
+                    {
+                      "resource": {
+                        "resourceType": "Encounter",
+                        "id": "a12b5c75-a26d-484b-a41b-266983778934",
+                        "identifier": [
+                          {
+                            "type": {
+                              "coding": [
+                                {
+                                  "code": "VN",
+                                  "display": "Visit Number"
+                                }
+                              ]
+                            },
+                            "system": "http://EnovacomBridge.com/130000000/identifiers/encounter",
+                            "value": "3088909"
+                          }
+                        ],
+                        "status": "in-progress",
+                        "class": {
+                          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                          "code": "IMP",
+                          "display": "inpatient encounter"
+                        },
+                        "type": [
+                          {
+                            "coding": [
+                              {
+                                "code": "U",
+                                "display": "Caractère d'urgence aigue du problème"
+                              }
+                            ]
+                          }
+                        ],
+                        "serviceType": {
+                          "coding": [
+                            {
+                              "code": "03",
+                              "display": "Hospitalisation Complète"
+                            }
+                          ]
+                        },
+                        "subject": {
+                          "reference": "Patient/ccd80be6-a26e-4a94-aa15-a666d4b62d6c"
+                        },
+                        "participant": [
+                          {
+                            "individual": {
+                              "display": "BOUGHANEM"
+                            }
+                          }
+                        ],
+                        "period": {
+                          "start": "2024-09-26T11:47:00Z"
+                        },
+                        "hospitalization": {
+                          "admitSource": {
+                            "coding": [
+                              {
+                                "code": "emd",
+                                "display": "From accident/emergency department"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "404": {
+            "description": "Ressource non trouvée : vérifier les paramètres."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/fhir/Appointment": {
+      "get": {
+        "tags": [
+          "Éditeur - Récupération FHIR"
+        ],
+        "operationId": "rechercherRendezVous",
+        "summary": "Récupérer les rendez-vous d'un patient",
+        "parameters": [
+          {
+            "name": "patient",
+            "in": "query",
+            "description": "`id` de la ressource Patient.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "3e495837-75f1-4de5-9c88-20f69cbe2108"
+          },
+          {
+            "name": "actor-identifier",
+            "in": "query",
+            "description": "Identifiant métier de la salle du rendez-vous.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bundle de ressources Appointment.",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FhirBundle"
+                },
+                "example": {
+                  "resourceType": "Bundle",
+                  "total": 1,
+                  "entry": [
+                    {
+                      "resource": {
+                        "resourceType": "Appointment",
+                        "id": "be7394b7-09bb-4071-a8ee-dbcd23a20044",
+                        "identifier": [
+                          {
+                            "use": "usual",
+                            "type": {
+                              "coding": [
+                                {
+                                  "system": "https://hl7.fr/ig/fhir/core/CodeSystem/fr-core-cs-v2-0203",
+                                  "code": "INTRN",
+                                  "display": "Identifiant interne"
+                                }
+                              ]
+                            },
+                            "system": "http://EnovacomBridge.com/130000000/identifiers/appointment",
+                            "value": "45789465"
+                          }
+                        ],
+                        "status": "booked",
+                        "serviceType": [
+                          {
+                            "coding": [
+                              {
+                                "system": "https://enovacom.org/fhir/CodeSystem/appointment-service-type-830000000",
+                                "code": "BO222",
+                                "display": "FRACTURE DU TIBIA"
+                              }
+                            ],
+                            "text": "FRACTURE DU TIBIA"
+                          }
+                        ],
+                        "description": "FRACTURE DU TIBIA",
+                        "start": "2025-07-24T23:15:00.000Z",
+                        "end": "2025-07-25T02:15:00.000Z",
+                        "minutesDuration": 180,
+                        "participant": [
+                          {
+                            "actor": {
+                              "identifier": {
+                                "use": "usual",
+                                "system": "http://EnovacomBridge.com/130000000/identifiers/location",
+                                "value": "0039"
+                              },
+                              "display": "Salle"
+                            },
+                            "status": "accepted"
+                          },
+                          {
+                            "actor": {
+                              "reference": "Patient/99a25f60-d947-4b83-ac27-518f1766b96f",
+                              "identifier": {
+                                "use": "usual",
+                                "type": {
+                                  "coding": [
+                                    {
+                                      "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                                      "code": "PI",
+                                      "display": "Patient internal identifier"
+                                    }
+                                  ]
+                                },
+                                "system": "http://EnovacomBridge.com/130000000/identifiers/patient",
+                                "value": "004211313"
+                              }
+                            },
+                            "status": "accepted"
+                          },
+                          {
+                            "actor": {
+                              "reference": "Practitioner/86bf354a-5522-485c-8e8c-408f64b025c3",
+                              "identifier": {
+                                "use": "usual",
+                                "system": "http://EnovacomBridge.com/130000000/identifiers/practitioner",
+                                "value": "XXXXX"
+                              }
+                            },
+                            "status": "accepted"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "404": {
+            "description": "Ressource non trouvée : vérifier les paramètres."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/BRIDGE/JSON_ACTE": {
+      "post": {
+        "tags": [
+          "Éditeur - Envoi des actes"
+        ],
+        "operationId": "envoyerActe",
+        "summary": "Envoyer un acte",
+        "description": "Champs obligatoires : `keyLetter`, `type`, `label`, `examTypeList`, `validityStartDate`. Les valeurs `string` et `0` de l'exemple sont des exemples de types.",
+        "parameters": [
+          {
+            "name": "finess",
+            "in": "header",
+            "required": true,
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{9}$"
+            },
+            "example": "830000000"
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "application/json"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acte"
+              },
+              "example": {
+                "examType": {
+                  "code": "TLC",
+                  "label": "Téléconsultation"
+                },
+                "actRef": {
+                  "keyLetter": "RQD",
+                  "type": "string",
+                  "factor": 0,
+                  "label": "Libellé de l'acte",
+                  "description": "Description de l'acte",
+                  "validityStartDate": "2026-08-06",
+                  "validityEndDate": "2026-08-06"
+                },
+                "examName": "Type du télédossier",
+                "realisationDate": "2026-08-06T10:30:00Z",
+                "quantity": 1,
+                "patient": {
+                  "birthname": "DURAND",
+                  "usual_name": "DURAND",
+                  "given_name_list": [
+                    "Camille",
+                    "Alex"
+                  ],
+                  "firstname": "Camille",
+                  "usual_firstname": "Camille",
+                  "birthdate": "1980-01-15",
+                  "birthplace": "75056",
+                  "sex": "F",
+                  "multiple_birth_order": 0,
+                  "identifiers": [
+                    {
+                      "identifier": "123456789",
+                      "domain": "IPP",
+                      "assigner": "Établissement",
+                      "assignerURI": "urn:example:etablissement"
+                    }
+                  ]
+                },
+                "encounterId": "SEJOUR-12345",
+                "encounterClass": "ambulatoire",
+                "status": "in_progress",
+                "performingPhysician": {
+                  "firstname": "Alex",
+                  "lastname": "MARTIN",
+                  "identifiers": [
+                    {
+                      "identifier": "12345678901",
+                      "domain": "RPPS",
+                      "assigner": "ANS",
+                      "assignerURI": "urn:example:ans"
+                    }
+                  ],
+                  "healthcareProvider": {
+                    "name": "Établissement de santé",
+                    "identifiers": [
+                      {
+                        "identifier": "123456789",
+                        "domain": "FINESS",
+                        "assigner": "FINESS",
+                        "assignerURI": "urn:example:finess"
+                      }
+                    ]
+                  },
+                  "healthcareService": {
+                    "name": "Service",
+                    "identifiers": [
+                      {
+                        "identifier": "SERVICE-01",
+                        "domain": "Runtime",
+                        "assigner": "Annuaire Runtime",
+                        "assignerURI": "urn:example:runtime"
+                      }
+                    ]
+                  }
+                },
+                "source": {
+                  "identifier": "CASE-12345",
+                  "domain": "Nexus",
+                  "assigner": "Nexus",
+                  "assignerURI": "urn:example:nexus"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acte reçu. Le format du corps de réponse n'est pas encore décrit par le guide."
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/BRIDGE/JSON_CR": {
+      "post": {
+        "tags": [
+          "Éditeur - Envoi des comptes rendus"
+        ],
+        "operationId": "envoyerCompteRendu",
+        "summary": "Envoyer un compte rendu",
+        "description": "Bridge transforme le compte rendu en message HL7 MDM T02 (2.6) et le met à disposition de l'établissement demandeur et de l'établissement exécutant. `document.content` contient le PDF encodé en base 64.",
+        "parameters": [
+          {
+            "name": "finess",
+            "in": "header",
+            "required": true,
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{9}$"
+            },
+            "example": "830000000"
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "application/json"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompteRendu"
+              },
+              "example": {
+                "transmissionId": "1.2.250.1.59.859.2.4159762496.44649.1779868144.616114.test-20261123153042",
+                "source": {
+                  "xCaseId": "1.2.250.1.59.859.2.4159762496.44649.1779868144.616114",
+                  "stepId": "test-20261123153042",
+                  "templateCode": "xds_demande_generique"
+                },
+                "document": {
+                  "type": "Demande de téléexpertise",
+                  "title": "Avis de téléexpertise - Pneumologie",
+                  "creationDate": "2026-09-03T10:00:00+00:00",
+                  "fileName": "Compte-rendu_CONNAN_Marguerite_20260903.pdf",
+                  "mimeType": "application/pdf",
+                  "content": "contenu_encode_base64"
+                },
+                "patient": {
+                  "birthname": "CONNAN",
+                  "usual_name": "LEGRAND",
+                  "given_name_list": "Marguerite Jeanne Yvette",
+                  "firstname": "Marguerite",
+                  "usual_firstname": "Jeanne",
+                  "birthdate": "1918-05-16",
+                  "birthplace": "22278",
+                  "sex": "F",
+                  "multiple_birth_order": null,
+                  "encounterId": "ENC-2026-09-03-004",
+                  "encounterClass": "AMB",
+                  "encounterDateStart": "2026-09-03",
+                  "encounterDateEnd": null,
+                  "identifiers": [
+                    {
+                      "identifier": "2250575256189",
+                      "domain": "INS-NIR",
+                      "assigner": "INS",
+                      "assignerURI": "urn:oid:1.2.250.1.213.1.4.8"
+                    },
+                    {
+                      "identifier": "545434415",
+                      "domain": "IPP",
+                      "assigner": "130000000",
+                      "assignerURI": "urn:oid:1.2.250.1.71.4.2.2.130000000.patient"
+                    }
+                  ]
+                },
+                "requestAuthor": {
+                  "login": "requester",
+                  "firstname": "Request",
+                  "lastname": "Author",
+                  "identifiers": [],
+                  "healthcareProvider": {
+                    "name": "ETABLISSEMENT_1",
+                    "publicAet": "ETAB1_AET",
+                    "finess": "130000000",
+                    "identifiers": [
+                      {
+                        "identifier": "130000000",
+                        "domain": "FINESS-G",
+                        "assigner": null,
+                        "assignerURI": null
+                      }
+                    ]
+                  },
+                  "healthcareService": null
+                },
+                "responseAuthor": {
+                  "login": "jrousseau",
+                  "firstname": "Jean",
+                  "lastname": "ROUSSEAU",
+                  "identifiers": [
+                    {
+                      "identifier": "99700777688",
+                      "domain": "RPPS",
+                      "assigner": "ANS",
+                      "assignerURI": null
+                    }
+                  ],
+                  "healthcareProvider": {
+                    "name": "ETABLISSEMENT_2",
+                    "publicAet": "ETAB2_AET",
+                    "finess": "830000000",
+                    "identifiers": [
+                      {
+                        "identifier": "830000000",
+                        "domain": "FINESS-G",
+                        "assigner": null,
+                        "assignerURI": null
+                      }
+                    ]
+                  },
+                  "healthcareService": {
+                    "name": "Service de Pneumologie",
+                    "identifiers": [
+                      {
+                        "identifier": "3e479d1d-3b07-57f7-22f7-fd8011668010",
+                        "domain": "healthcare_service",
+                        "assigner": "runtime",
+                        "assignerURI": null
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compte rendu reçu. Le format du corps de réponse n'est pas encore décrit par le guide."
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/BRIDGE/ETABLISSEMENT/": {
+      "post": {
+        "tags": [
+          "Établissement - Envoi des identités, séjours et rendez-vous"
+        ],
+        "operationId": "envoyerMessageHL7",
+        "summary": "Envoyer un message HL7 2.5 (ADT ou SIU)",
+        "description": "L'exemple est un message ADT^A01 fictif ; les segments sont séparés par un retour chariot (`\\r`).",
+        "parameters": [
+          {
+            "name": "finess",
+            "in": "header",
+            "required": true,
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{9}$"
+            },
+            "example": "830000000"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/hl7-v2": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "MSH|^~\\&|SIH_TEST|830000000|BRIDGE|ENOVACOM|20261223103000||ADT^A01^ADT_A01|MSG0000001|P|2.5^FRA^2.11|||||FRA|8859/1\rEVN||20261223103000\rPID|1||000123456^^^SIH_TEST&1.2.250.1.71.4.2.2.830000000&ISO^PI||TEST^PATIENT^^^^^L||19800115|F\rPV1|1|I|UF01^CH01^LIT01^830000000||||||||||||||||SEJ000001^^^SIH_TEST&1.2.250.1.71.4.2.2.830000000&ISO^VN\r"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message intégré.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<enovacomMessage>\n   <status>\n      <code>200</code>\n      <libelle></libelle>\n   </status>\n   <responseHeader>\n      <Cache-Control>no-cache, no-store, max-age=0, must-revalidate</Cache-Control>\n      <Date>Tue, 03 Mar 2026 11:23:03 GMT</Date>\n      <Pragma>no-cache</Pragma>\n      <Transfer-Encoding>chunked</Transfer-Encoding>\n      <Location></Location>\n      <Server>nginx</Server>\n      <Vary>Access-Control-Request-Headers</Vary>\n      <Vary>Access-Control-Request-Method</Vary>\n      <Vary>Origin</Vary>\n      <Content-Location></Content-Location>\n      <Content-Type>application/fhir+json;charset=UTF-8</Content-Type>\n      <Expires>0</Expires>\n   </responseHeader>\n   <content>Retour de l'intégration dans la base patient en B64 ( format JSON ) </content>\n</enovacomMessage>"
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/BRIDGE/ETABLISSEMENT/ACTE": {
+      "get": {
+        "tags": [
+          "Établissement - Récupération des actes"
+        ],
+        "operationId": "recupererMessageActe",
+        "summary": "Récupérer le prochain message (facturation des actes, HPRIM XML)",
+        "description": "La récupération s'effectue message par message : récupérer, supprimer (ce qui libère le message suivant), recommencer jusqu'à la réponse 204.",
+        "parameters": [
+          {
+            "name": "finess",
+            "in": "header",
+            "required": true,
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{9}$"
+            },
+            "example": "830000000"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Un message est disponible.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<contentType>application/octet-stream</contentType>\n\t\t\t<statusCode>200</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<User-Agent>BRIDGE</User-Agent>\n\t\t\t<Content-disposition>attachment;filename=NomDuFichier</Content-disposition>\n\t\t\t<otherHeaders>\n\t\t\t\t<otherHeader>\n\t\t\t\t\t<name>Link</name>\n\t\t\t\t\t<value>&lt;https://HostRequestURINomDuFichier;&gt;; rel=\"acte\"; method=\"DELETE\"</value>\n\t\t\t\t</otherHeader>\n\t\t\t</otherHeaders>\n\t\t</responseHeader>\n\t\t<content>ContenuFichierHPRIM-XML</content>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "204": {
+            "description": "Plus aucun message disponible.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<statusCode>204</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<otherHeaders>\n </otherHeaders>\n\t\t</responseHeader>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/BRIDGE/ETABLISSEMENT/ACTE/{nomFichier}": {
+      "delete": {
+        "tags": [
+          "Établissement - Récupération des actes"
+        ],
+        "operationId": "supprimerMessageActe",
+        "summary": "Supprimer le message récupéré",
+        "description": "La suppression libère l'accès au message suivant.",
+        "parameters": [
+          {
+            "name": "finess",
+            "in": "header",
+            "required": true,
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{9}$"
+            },
+            "example": "830000000"
+          },
+          {
+            "name": "nomFichier",
+            "in": "path",
+            "required": true,
+            "description": "Nom du fichier indiqué dans l'élément `Content-disposition` de la réponse de récupération.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "NomDuFichier"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Message supprimé.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<contentType>text/plain;charset=\"utf-8\"</contentType>\n\t\t\t<statusCode>200</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<User-Agent>BRIDGE</User-Agent>\n\t\t</responseHeader>\n\t\t<content>Fichier NomDuFichier supprimé</content>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "204": {
+            "description": "Message déjà supprimé.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<statusCode>204</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<otherHeaders>\n </otherHeaders>\n\t\t</responseHeader>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/BRIDGE/ETABLISSEMENT/CR": {
+      "get": {
+        "tags": [
+          "Établissement - Récupération des comptes rendus"
+        ],
+        "operationId": "recupererMessageCr",
+        "summary": "Récupérer le prochain message (compte rendu, HL7 MDM T02)",
+        "description": "La récupération s'effectue message par message : récupérer, supprimer (ce qui libère le message suivant), recommencer jusqu'à la réponse 204.",
+        "parameters": [
+          {
+            "name": "finess",
+            "in": "header",
+            "required": true,
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{9}$"
+            },
+            "example": "830000000"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Un message est disponible.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<contentType>application/octet-stream</contentType>\n\t\t\t<statusCode>200</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<User-Agent>BRIDGE</User-Agent>\n\t\t\t<Content-disposition>attachment;filename=NomDuFichier</Content-disposition>\n\t\t\t<otherHeaders>\n\t\t\t\t<otherHeader>\n\t\t\t\t\t<name>Link</name>\n\t\t\t\t\t<value>&lt;https://HostRequestURINomDuFichier;&gt;; rel=\"acte\"; method=\"DELETE\"</value>\n\t\t\t\t</otherHeader>\n\t\t\t</otherHeaders>\n\t\t</responseHeader>\n\t\t<content>ContenuFichierHL7-MDM</content>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "204": {
+            "description": "Plus aucun message disponible.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<statusCode>204</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<otherHeaders>\n </otherHeaders>\n\t\t</responseHeader>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    },
+    "/BRIDGE/ETABLISSEMENT/CR/{nomFichier}": {
+      "delete": {
+        "tags": [
+          "Établissement - Récupération des comptes rendus"
+        ],
+        "operationId": "supprimerMessageCr",
+        "summary": "Supprimer le message récupéré",
+        "description": "La suppression libère l'accès au message suivant.",
+        "parameters": [
+          {
+            "name": "finess",
+            "in": "header",
+            "required": true,
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Z]{9}$"
+            },
+            "example": "830000000"
+          },
+          {
+            "name": "nomFichier",
+            "in": "path",
+            "required": true,
+            "description": "Nom du fichier indiqué dans l'élément `Content-disposition` de la réponse de récupération.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "NomDuFichier"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Message supprimé.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<contentType>text/plain;charset=\"utf-8\"</contentType>\n\t\t\t<statusCode>200</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<User-Agent>BRIDGE</User-Agent>\n\t\t</responseHeader>\n\t\t<content>Fichier NomDuFichier supprimé</content>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "204": {
+            "description": "Message déjà supprimé.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnovacomMessage"
+                },
+                "example": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<enovacomMessage>\n\t<rows>\n\t\t<responseInformation>\n\t\t\t<statusCode>204</statusCode>\n\t\t</responseInformation>\n\t\t<responseHeader>\n\t\t\t<otherHeaders>\n </otherHeaders>\n\t\t</responseHeader>\n\t</rows>\n</enovacomMessage>"
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètres invalides : corriger la syntaxe."
+          },
+          "500": {
+            "description": "Erreur serveur : contacter l'équipe technique."
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "notificationPatient": {
+      "post": {
+        "tags": [
+          "Éditeur - Abonnements (notifications)"
+        ],
+        "security": [],
+        "summary": "Notification Patient",
+        "description": "Envoyée lorsqu'un nouveau patient actif est créé.\n\nAppel émis **par Bridge vers l'endpoint de l'éditeur**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/fhir+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FhirResource"
+              },
+              "example": {
+                "resourceType": "Patient",
+                "id": "c8168579-f4f5-499f-8e2a-399638080544",
+                "meta": {
+                  "versionId": "2",
+                  "lastUpdated": "2026-03-03T10:37:26.975+01:00",
+                  "source": "#9cMzjJjtM5C2863R"
+                },
+                "language": "fr-FR",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/patient-birthPlace",
+                    "valueAddress": {
+                      "extension": [
+                        {
+                          "url": "https://hl7.fr/ig/fhir/core/StructureDefinition/fr-core-address-insee-code",
+                          "valueCoding": {
+                            "system": "https://mos.esante.gouv.fr/NOS/TRE_R13-CommuneOM/FHIR/TRE-R13-CommuneOM",
+                            "code": "22278",
+                            "display": "SAINT-BRIEUC"
+                          }
+                        }
+                      ],
+                      "city": "SAINT-BRIEUC",
+                      "postalCode": "22000",
+                      "country": "FRA"
+                    }
+                  },
+                  {
+                    "url": "https://hl7.fr/ig/fhir/core/StructureDefinition/fr-core-identity-reliability",
+                    "extension": [
+                      {
+                        "url": "identityStatus",
+                        "valueCoding": {
+                          "system": "https://hl7.fr/ig/fhir/core/CodeSystem/fr-core-cs-v2-0445",
+                          "code": "VALI",
+                          "display": "Identité validée"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "url": "https://hl7.fr/ig/fhir/core/StructureDefinition/fr-core-patient-nationality",
+                    "extension": [
+                      {
+                        "url": "code",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "urn:iso:std:iso:3166",
+                              "code": "FRA"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "identifier": [
+                  {
+                    "use": "secondary",
+                    "type": {
+                      "coding": [
+                        {
+                          "system": "https://hl7.fr/ig/fhir/core/CodeSystem/fr-core-cs-v2-0203",
+                          "code": "INS-C",
+                          "display": "Identifiant National de Santé Calculé"
+                        }
+                      ]
+                    },
+                    "system": "urn:oid:1.2.250.1.213.1.4.2",
+                    "value": "2250575256189"
+                  },
+                  {
+                    "use": "official",
+                    "type": {
+                      "coding": [
+                        {
+                          "system": "https://hl7.fr/ig/fhir/core/CodeSystem/fr-core-cs-v2-0203",
+                          "code": "INS-NIR",
+                          "display": "NIR définitif"
+                        }
+                      ]
+                    },
+                    "system": "urn:oid:1.2.250.1.213.1.4.8",
+                    "value": "2250575256189"
+                  },
+                  {
+                    "use": "usual",
+                    "type": {
+                      "coding": [
+                        {
+                          "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                          "code": "PI",
+                          "display": "Patient internal identifier"
+                        }
+                      ]
+                    },
+                    "system": "urn:oid:1.2.250.1.71.4.2.2.130000000.patient",
+                    "value": "545434415"
+                  }
+                ],
+                "active": true,
+                "name": [
+                  {
+                    "extension": [
+                      {
+                        "url": "https://hl7.fr/ig/fhir/core/StructureDefinition/fr-core-patient-birth-list-given-name",
+                        "valueString": "MARGUERITE JEANNE YVETTE"
+                      }
+                    ],
+                    "use": "official",
+                    "text": "MME CONNAN MARGUERITE",
+                    "family": "CONNAN",
+                    "given": [
+                      "MARGUERITE"
+                    ],
+                    "prefix": [
+                      "MME"
+                    ]
+                  },
+                  {
+                    "use": "usual",
+                    "text": "MME LEGRAND JEANNE",
+                    "family": "LEGRAND",
+                    "given": [
+                      "JEANNE"
+                    ],
+                    "prefix": [
+                      "MME"
+                    ]
+                  }
+                ],
+                "telecom": [
+                  {
+                    "system": "phone",
+                    "value": "0102030405",
+                    "use": "home"
+                  }
+                ],
+                "gender": "female",
+                "birthDate": "1918-05-16",
+                "maritalStatus": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+                      "code": "MME",
+                      "display": "Married"
+                    }
+                  ]
+                },
+                "managingOrganization": {
+                  "reference": "Organization/346f3566-1693-43d7-a1d1-1bc13d3675df",
+                  "identifier": {
+                    "use": "official",
+                    "type": {
+                      "coding": [
+                        {
+                          "system": "https://hl7.fr/ig/fhir/core/CodeSystem/fr-core-cs-v2-0203",
+                          "code": "FINEG",
+                          "display": "FINESS d'entité géographique"
+                        }
+                      ]
+                    },
+                    "system": "https://finess.esante.gouv.fr",
+                    "value": "130000000"
+                  },
+                  "display": "Etablissement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notification reçue par l'éditeur."
+          }
+        }
+      }
+    },
+    "notificationSejour": {
+      "post": {
+        "tags": [
+          "Éditeur - Abonnements (notifications)"
+        ],
+        "security": [],
+        "summary": "Notification Séjour",
+        "description": "Envoyée lorsqu'un séjour est créé ou modifié avec un statut en cours ou planifié. Enrichie avec les informations du patient.\n\nAppel émis **par Bridge vers l'endpoint de l'éditeur**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/fhir+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FhirResource"
+              },
+              "example": {
+                "resourceType": "Encounter",
+                "id": "a12b5c75-a26d-484b-a41b-266983778934",
+                "identifier": [
+                  {
+                    "type": {
+                      "coding": [
+                        {
+                          "code": "VN",
+                          "display": "Visit Number"
+                        }
+                      ]
+                    },
+                    "system": "http://EnovacomBridge.com/130000000/identifiers/encounter",
+                    "value": "3088909"
+                  }
+                ],
+                "status": "in-progress",
+                "class": {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                  "code": "IMP",
+                  "display": "inpatient encounter"
+                },
+                "type": [
+                  {
+                    "coding": [
+                      {
+                        "code": "U",
+                        "display": "Caractère d'urgence aigue du problème"
+                      }
+                    ]
+                  }
+                ],
+                "serviceType": {
+                  "coding": [
+                    {
+                      "code": "03",
+                      "display": "Hospitalisation Complète"
+                    }
+                  ]
+                },
+                "subject": {
+                  "reference": "Patient/ccd80be6-a26e-4a94-aa15-a666d4b62d6c"
+                },
+                "participant": [
+                  {
+                    "individual": {
+                      "display": "BOUGHANEM"
+                    }
+                  }
+                ],
+                "period": {
+                  "start": "2024-09-26T11:47:00Z"
+                },
+                "hospitalization": {
+                  "admitSource": {
+                    "coding": [
+                      {
+                        "code": "emd",
+                        "display": "From accident/emergency department"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notification reçue par l'éditeur."
+          }
+        }
+      }
+    },
+    "notificationRendezVous": {
+      "post": {
+        "tags": [
+          "Éditeur - Abonnements (notifications)"
+        ],
+        "security": [],
+        "summary": "Notification Rendez-vous",
+        "description": "Envoyée lorsqu'un rendez-vous est créé (`booked`) ou en attente (`pending`). Enrichie avec les informations du séjour et du patient.\n\nAppel émis **par Bridge vers l'endpoint de l'éditeur**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/fhir+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FhirResource"
+              },
+              "example": {
+                "resourceType": "Appointment",
+                "id": "02f078c7-edc3-4384-a756-a6b61d45d2b3",
+                "meta": {
+                  "versionId": "1",
+                  "lastUpdated": "2026-02-16T14:34:05.619+01:00",
+                  "source": "#AOucJhu6LeiUSYrm",
+                  "profile": [
+                    "https://hl7.fr/ig/fhir/core/StructureDefinition/fr-core-appointment"
+                  ]
+                },
+                "language": "fr-FR",
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Rendez-vous de TC ANESTHESIE TELECONSULTATION PROCTO CASTAGNARY prevu le 2026/03/05 a 10:40 pour le patient d'IPP 111351155</div>"
+                },
+                "identifier": [
+                  {
+                    "use": "usual",
+                    "type": {
+                      "coding": [
+                        {
+                          "system": "https://hl7.fr/ig/fhir/core/CodeSystem/fr-core-cs-v2-0203",
+                          "code": "INTRN",
+                          "display": "Identifiant interne"
+                        }
+                      ]
+                    },
+                    "system": "http://EnovacomBridge.com/830000000/identifiers/appointment",
+                    "value": "6923320"
+                  }
+                ],
+                "status": "booked",
+                "serviceType": [
+                  {
+                    "coding": [
+                      {
+                        "system": "https://enovacom.org/fhir/CodeSystem/appointment-service-type-830000000",
+                        "code": "TCANEPROCTC",
+                        "display": "TC ANESTHESIE TELECONSULTATION PROCTO CASTAGNARY"
+                      }
+                    ],
+                    "text": "TC ANESTHESIE TELECONSULTATION PROCTO CASTAGNARY"
+                  }
+                ],
+                "description": "TC ANESTHESIE TELECONSULTATION PROCTO CASTAGNARY",
+                "start": "2026-03-05T10:40:00.000Z",
+                "minutesDuration": 15,
+                "comment": "FILAC Dr PROTHE C.12H15 LE 18/03 EN UCA",
+                "patientInstruction": "FILAC Dr PROTHE C.12H15 LE 18/03 EN UCA",
+                "participant": [
+                  {
+                    "actor": {
+                      "identifier": {
+                        "use": "usual",
+                        "system": "http://EnovacomBridge.com/830000000/identifiers/location",
+                        "value": "UNKNOWN"
+                      },
+                      "display": "Salle"
+                    },
+                    "status": "accepted"
+                  },
+                  {
+                    "actor": {
+                      "reference": "Patient/7f724278-8e95-4210-8840-54192a101cf2",
+                      "identifier": {
+                        "use": "usual",
+                        "type": {
+                          "coding": [
+                            {
+                              "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                              "code": "PI",
+                              "display": "Patient internal identifier"
+                            }
+                          ]
+                        },
+                        "system": "http://EnovacomBridge.com/830000000/identifiers/patient",
+                        "value": "111351155"
+                      },
+                      "display": "Patient"
+                    },
+                    "status": "accepted"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notification reçue par l'éditeur."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "certificatClient": {
+        "type": "mutualTLS",
+        "description": "Certificat client X.509 (`.p12`) fourni par Enovacom, émis par l'IGC-Santé."
+      }
+    },
+    "schemas": {
+      "FhirBundle": {
+        "type": "object",
+        "description": "Bundle FHIR R4. Profils : voir les [ressources de conformité](https://enovacombfer.github.io/Bridge/output/artifacts.html).",
+        "required": [
+          "resourceType"
+        ],
+        "properties": {
+          "resourceType": {
+            "const": "Bundle"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "entry": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "FhirResource": {
+        "type": "object",
+        "description": "Ressource FHIR R4 (Patient, Encounter ou Appointment).",
+        "required": [
+          "resourceType"
+        ],
+        "properties": {
+          "resourceType": {
+            "type": "string"
+          }
+        }
+      },
+      "IdentifiantContextuel": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Valeur de l'identifiant."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Domaine de l'identifiant."
+          },
+          "assigner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Organisme émetteur."
+          },
+          "assignerURI": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URI de l'organisme émetteur."
+          }
+        }
+      },
+      "Patient": {
+        "type": "object",
+        "properties": {
+          "birthname": {
+            "type": "string",
+            "description": "Nom de naissance."
+          },
+          "usual_name": {
+            "type": "string",
+            "description": "Nom d'usage."
+          },
+          "given_name_list": {
+            "description": "Liste des prénoms de naissance."
+          },
+          "firstname": {
+            "type": "string",
+            "description": "Premier prénom de naissance."
+          },
+          "usual_firstname": {
+            "type": "string",
+            "description": "Prénom d'usage."
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date",
+            "description": "Date de naissance."
+          },
+          "birthplace": {
+            "type": "string",
+            "description": "Code INSEE du lieu de naissance, 5 caractères.",
+            "minLength": 5,
+            "maxLength": 5
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "F",
+              "M",
+              "O"
+            ]
+          },
+          "multiple_birth_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Ordre de naissance en cas de naissance multiple."
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentifiantContextuel"
+            }
+          }
+        }
+      },
+      "Acte": {
+        "type": "object",
+        "description": "Acte transmis par l'éditeur.",
+        "properties": {
+          "examType": {
+            "type": "object",
+            "description": "Examen type (ex. `TLC`, `TLE`).",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "actRef": {
+            "type": "object",
+            "description": "Lettre clé NGAP (ex. `RQD`, `TE2`).",
+            "properties": {
+              "keyLetter": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "factor": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "validityStartDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "validityEndDate": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          },
+          "examName": {
+            "type": "string",
+            "description": "Libellé de l'examen."
+          },
+          "realisationDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date et heure de réalisation, en UTC."
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Nombre de kilomètres parcourus par le praticien (1 par défaut)."
+          },
+          "patient": {
+            "$ref": "#/components/schemas/Patient"
+          },
+          "encounterId": {
+            "type": "string",
+            "description": "Numéro de séjour."
+          },
+          "encounterClass": {
+            "type": "string",
+            "description": "Mode de prise en charge."
+          },
+          "status": {
+            "type": "string",
+            "description": "Statut de l'acte."
+          },
+          "performingPhysician": {
+            "type": "object",
+            "description": "Professionnel réalisant l'acte (requis pour un acte TLE)."
+          },
+          "source": {
+            "$ref": "#/components/schemas/IdentifiantContextuel"
+          }
+        }
+      },
+      "CompteRendu": {
+        "type": "object",
+        "description": "Compte rendu transmis par l'éditeur.",
+        "required": [
+          "document"
+        ],
+        "properties": {
+          "transmissionId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object"
+          },
+          "document": {
+            "type": "object",
+            "required": [
+              "creationDate",
+              "content",
+              "mimeType"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "creationDate": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              },
+              "content": {
+                "type": "string",
+                "contentEncoding": "base64",
+                "description": "Compte rendu encodé en base 64."
+              }
+            }
+          },
+          "patient": {
+            "$ref": "#/components/schemas/Patient"
+          },
+          "requestAuthor": {
+            "type": "object",
+            "description": "Professionnel demandeur."
+          },
+          "responseAuthor": {
+            "type": "object",
+            "description": "Professionnel exécutant."
+          }
+        }
+      },
+      "EnovacomMessage": {
+        "type": "object",
+        "description": "Enveloppe XML `enovacomMessage` renvoyée par Bridge.",
+        "xml": {
+          "name": "enovacomMessage"
+        }
+      }
+    }
+  }
+}
