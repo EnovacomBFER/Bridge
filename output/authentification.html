@@ -98,7 +98,7 @@
     <a href="documentation.html">Documentation générale</a>
   </li>
   <li class="dropdown">
-    <a data-toggle="dropdown" href="#" class="dropdown-toggle">Documentation des services API Editeurs
+    <a data-toggle="dropdown" href="#" class="dropdown-toggle">API Éditeurs
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
@@ -117,7 +117,7 @@
     </ul>
   </li>
   <li class="dropdown">
-    <a data-toggle="dropdown" href="#" class="dropdown-toggle">Documentation des services API Etablissement
+    <a data-toggle="dropdown" href="#" class="dropdown-toggle">API Établissements
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
@@ -136,9 +136,6 @@
     </ul>
   </li>
   <li>
-    <a href="apiExplorer.html">Explorateur d&apos;API</a>
-  </li>
-  <li>
     <a href="artifacts.html">Ressources de conformité</a>
   </li>
   <li class="dropdown">
@@ -146,6 +143,9 @@
       <b class="caret"></b>
     </a>
     <ul class="dropdown-menu">
+      <li>
+        <a href="apiExplorer.html">Explorateur d&apos;API</a>
+      </li>
       <li>
         <a href="nouveautes.html">Nouveautés</a>
       </li>
@@ -306,6 +306,8 @@ curl <span class="nt">-X</span> GET <span class="s2">"https://eie-bridge-recette
 
 <p>La clé privée extraite reste protégée par un mot de passe, demandé à chaque appel.</p>
 
+<p>Pour tester sans écrire de commande, des collections Postman, Bruno et Insomnia sont disponibles dans la page <a href="apiExplorer.html">Explorateur d'API et collections de test</a>.</p>
+
 <h3 id="en-tete-finess">En-tête finess</h3>
 
 <p>L'en-tête HTTP <code class="language-plaintext highlighter-rouge">finess</code> identifie l'établissement concerné par son numéro FINESS géographique. Il est <strong>obligatoire</strong> sur tous les services dont l'adresse commence par <code class="language-plaintext highlighter-rouge">/eai/request/BRIDGE/</code>.</p>
@@ -373,7 +375,7 @@ curl <span class="nt">-X</span> GET <span class="s2">"https://eie-bridge-recette
 
       <div class="inner-wrapper">
         <p>
-          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Wed, Dec 23, 2026 09:51+0100">2026-12-23</span>
+          IG &#169; 2025+ <a style="color:var(--footer-hyperlink-text-color)" href="http://enovacom.com">Enovacom</a>.  Package EnovacomBridge#1.1.0 based on <a style="color: var(--footer-hyperlink-text-color)" href="http://hl7.org/fhir/R4/">FHIR 4.0.1</a>. Generated <span title="Wed, Dec 23, 2026 10:19+0100">2026-12-23</span>
           <br/>
           <span style="color: var(--footer-highlight-text-color)">
                       Links: <a style="color: var(--footer-hyperlink-text-color)" href="toc.html">Table of Contents</a> |

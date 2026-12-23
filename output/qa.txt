@@ -3,7 +3,7 @@ EnovacomBridgeIG : Validation Results
 
 err = 47, warn = 47, info = 24
 IG Publisher Version: 2.2.3 Out of date - current version is 3.0.11
-Generated Wed Dec 23 09:56:40 CET 2026. FHIR version 4.0.1 for EnovacomBridge#1.1.0 (canonical = https://enovacom.org/fhir/bridge)
+Generated Wed Dec 23 10:25:54 CET 2026. FHIR version 4.0.1 for EnovacomBridge#1.1.0 (canonical = https://enovacom.org/fhir/bridge)
  Build Errors : 11 / 5 / 1
  C:\Users\bfernandez\Documents\IG\ig-bridge-main\ig-bridge-main\fsh-generated\resources\Appointment-AppointmentExample : 5 / 4 / 5
  C:\Users\bfernandez\Documents\IG\ig-bridge-main\ig-bridge-main\fsh-generated\resources\Encounter-EncounterVisitExample : 12 / 11 / 9

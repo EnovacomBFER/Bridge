@@ -16,6 +16,7 @@ Ce service permet à un établissement d'envoyer ses identités, séjours et ren
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/` |
 | Format | HL7 2.5 (`application/hl7-v2`) |
 | Authentification | [Certificat client TLS](authentification.md) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.md) |
 
 ### En-têtes HTTP
 

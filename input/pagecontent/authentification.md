@@ -54,6 +54,8 @@ curl -X GET "https://eie-bridge-recette.nd.care/eai/request/fhir/Patient?active=
 
 La clé privée extraite reste protégée par un mot de passe, demandé à chaque appel.
 
+Pour tester sans écrire de commande, des collections Postman, Bruno et Insomnia sont disponibles dans la page [Explorateur d'API et collections de test](apiExplorer.html).
+
 ### En-tête finess
 {: #en-tete-finess}
 

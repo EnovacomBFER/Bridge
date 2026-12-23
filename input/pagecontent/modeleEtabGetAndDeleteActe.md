@@ -34,6 +34,7 @@ La récupération s'effectue message par message :
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE` |
 | Format | HPRIM XML, dans une enveloppe XML |
 | Authentification | [Certificat client TLS](authentification.html) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.html) |
 {: .my-ig-table}
 
 #### En-têtes HTTP
@@ -109,6 +110,7 @@ curl -X GET "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/ACTE/NomDuFichier` |
 | Format | XML (réponse) |
 | Authentification | [Certificat client TLS](authentification.html) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.html) |
 {: .my-ig-table}
 
 `NomDuFichier` est le nom indiqué dans l'élément `Content-disposition` de la réponse de récupération.

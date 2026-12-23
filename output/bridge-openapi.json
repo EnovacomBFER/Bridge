@@ -3,7 +3,7 @@
   "info": {
     "title": "Enovacom Bridge - API",
     "version": "1.1.0",
-    "description": "Contrat des services Bridge, côté **éditeurs** et côté **établissements**.\n\nCe document reprend les pages de services du [guide d'implémentation Bridge](https://enovacombfer.github.io/Bridge/output/index.html), qui reste la référence fonctionnelle.\n\n**Authentification :** certificat client TLS (mTLS) fourni par Enovacom. Les appels de test se font depuis Postman, Bruno ou Insomnia avec ce certificat ; l'explorateur est en lecture seule.\n\n**Bac à sable :** les données sont fictives. L'adresse contient « recette » pour des raisons historiques.",
+    "description": "Contrat des services Bridge, côté **éditeurs** et côté **établissements**.\n\nCe document reprend les pages de services du [guide d'implémentation Bridge](https://enovacombridge.github.io/Bridge/output/index.html), qui reste la référence fonctionnelle.\n\n**Authentification :** certificat client TLS (mTLS) fourni par Enovacom. Les appels de test se font depuis Postman, Bruno ou Insomnia avec ce certificat ; l'explorateur est en lecture seule.\n\n**Bac à sable :** les données sont fictives. L'adresse contient « recette » pour des raisons historiques.",
     "contact": {
       "name": "Enovacom",
       "url": "https://www.enovacom.com"
@@ -11,7 +11,7 @@
   },
   "externalDocs": {
     "description": "Guide d'implémentation Bridge",
-    "url": "https://enovacombfer.github.io/Bridge/output/index.html"
+    "url": "https://enovacombridge.github.io/Bridge/output/index.html"
   },
   "servers": [
     {
@@ -496,7 +496,7 @@
             "name": "finess",
             "in": "header",
             "required": true,
-            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).",
             "schema": {
               "type": "string",
               "pattern": "^[0-9A-Z]{9}$"
@@ -634,7 +634,7 @@
             "name": "finess",
             "in": "header",
             "required": true,
-            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).",
             "schema": {
               "type": "string",
               "pattern": "^[0-9A-Z]{9}$"
@@ -791,7 +791,7 @@
             "name": "finess",
             "in": "header",
             "required": true,
-            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).",
             "schema": {
               "type": "string",
               "pattern": "^[0-9A-Z]{9}$"
@@ -844,7 +844,7 @@
             "name": "finess",
             "in": "header",
             "required": true,
-            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).",
             "schema": {
               "type": "string",
               "pattern": "^[0-9A-Z]{9}$"
@@ -897,7 +897,7 @@
             "name": "finess",
             "in": "header",
             "required": true,
-            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).",
             "schema": {
               "type": "string",
               "pattern": "^[0-9A-Z]{9}$"
@@ -960,7 +960,7 @@
             "name": "finess",
             "in": "header",
             "required": true,
-            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).",
             "schema": {
               "type": "string",
               "pattern": "^[0-9A-Z]{9}$"
@@ -1013,7 +1013,7 @@
             "name": "finess",
             "in": "header",
             "required": true,
-            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).",
+            "description": "FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).",
             "schema": {
               "type": "string",
               "pattern": "^[0-9A-Z]{9}$"
@@ -1471,7 +1471,7 @@
     "schemas": {
       "FhirBundle": {
         "type": "object",
-        "description": "Bundle FHIR R4. Profils : voir les [ressources de conformité](https://enovacombfer.github.io/Bridge/output/artifacts.html).",
+        "description": "Bundle FHIR R4. Profils : voir les [ressources de conformité](https://enovacombridge.github.io/Bridge/output/artifacts.html).",
         "required": [
           "resourceType"
         ],

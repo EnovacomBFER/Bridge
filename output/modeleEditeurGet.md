@@ -24,6 +24,7 @@ Ce service permet à un éditeur de récupérer les identités, les séjours et 
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/fhir` |
 | Format | FHIR R4, JSON |
 | Authentification | [Certificat client TLS](authentification.md) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.md) |
 
 ### Exemple de requête
 

@@ -20,6 +20,7 @@ Ce service permet à un éditeur de transmettre des comptes rendus au format JSO
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_CR` |
 | Format | `application/json` |
 | Authentification | [Certificat client TLS](authentification.md) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.md) |
 
 ### En-têtes HTTP
 

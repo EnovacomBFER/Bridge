@@ -6,8 +6,8 @@
   "status" : "draft",
   "package-id" : "EnovacomBridge",
   "ig-ver" : "1.1.0",
-  "date" : "Wed, 23 Dec, 2026 09:51:21 +0100",
-  "dateISO8601" : "2026-12-23T09:51:21+01:00",
+  "date" : "Wed, 23 Dec, 2026 10:19:56 +0100",
+  "dateISO8601" : "2026-12-23T10:19:56+01:00",
   "errs" : 47,
   "warnings" : 47,
   "hints" : 24,
@@ -15,5 +15,5 @@
   "suppressed-warnings" : 0,
   "version" : "4.0.1",
   "tool" : "5.0.0 (3)",
-  "maxMemory" : 2443553192
+  "maxMemory" : 1417771024
 }

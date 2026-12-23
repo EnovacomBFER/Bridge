@@ -26,7 +26,7 @@ Paramètre de recherche pour récupérer une ressource Encounter par l'identifia
   "version" : "1.1.0",
   "name" : "location-identifier",
   "status" : "active",
-  "date" : "2026-12-23T09:51:21+01:00",
+  "date" : "2026-12-23T10:19:56+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",

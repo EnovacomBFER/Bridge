@@ -31,7 +31,7 @@ Paramètre de recherche pour récupérer une ressource Patient par sa date de cr
   "version" : "1.1.0",
   "name" : "creation-date",
   "status" : "active",
-  "date" : "2026-12-23T09:51:21+01:00",
+  "date" : "2026-12-23T10:19:56+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",

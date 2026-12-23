@@ -21,7 +21,7 @@
   fhir:name [ fhir:v "EnovacomBridgeIG"] ; # 
   fhir:title [ fhir:v "Guide D'implementation Bridge"] ; # 
   fhir:status [ fhir:v "draft"] ; # 
-  fhir:date [ fhir:v "2026-12-23T09:51:21+01:00"^^xsd:dateTime] ; # 
+  fhir:date [ fhir:v "2026-12-23T10:19:56+01:00"^^xsd:dateTime] ; # 
   fhir:publisher [ fhir:v "Enovacom"] ; # 
   fhir:contact ( [
      fhir:name [ fhir:v "Enovacom" ] ;

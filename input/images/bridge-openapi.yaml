@@ -7,7 +7,7 @@ info:
   description: |-
     Contrat des services Bridge, côté **éditeurs** et côté **établissements**.
 
-    Ce document reprend les pages de services du [guide d'implémentation Bridge](https://enovacombfer.github.io/Bridge/output/index.html), qui reste la référence fonctionnelle.
+    Ce document reprend les pages de services du [guide d'implémentation Bridge](https://enovacombridge.github.io/Bridge/output/index.html), qui reste la référence fonctionnelle.
 
     **Authentification :** certificat client TLS (mTLS) fourni par Enovacom. Les appels de test se font depuis Postman, Bruno ou Insomnia avec ce certificat ; l'explorateur est en lecture seule.
 
@@ -17,7 +17,7 @@ info:
     url: https://www.enovacom.com
 externalDocs:
   description: Guide d'implémentation Bridge
-  url: https://enovacombfer.github.io/Bridge/output/index.html
+  url: https://enovacombridge.github.io/Bridge/output/index.html
 servers:
 - url: https://eie-bridge-recette.nd.care/eai/request
   description: Bac à sable
@@ -308,7 +308,7 @@ paths:
         name: finess
         in: header
         required: true
-        description: FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombfer.github.io/Bridge/output/authentification.html#en-tete-finess)).
+        description: FINESS géographique de l'établissement concerné (voir [Authentification et règles communes](https://enovacombridge.github.io/Bridge/output/authentification.html#en-tete-finess)).
         schema:
           type: string
           pattern: ^[0-9A-Z]{9}$
@@ -888,7 +888,7 @@ components:
   schemas:
     FhirBundle:
       type: object
-      description: 'Bundle FHIR R4. Profils : voir les [ressources de conformité](https://enovacombfer.github.io/Bridge/output/artifacts.html).'
+      description: 'Bundle FHIR R4. Profils : voir les [ressources de conformité](https://enovacombridge.github.io/Bridge/output/artifacts.html).'
       required:
       - resourceType
       properties:

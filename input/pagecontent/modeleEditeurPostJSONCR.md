@@ -24,6 +24,7 @@ sequenceDiagram
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/JSON_CR` |
 | Format | `application/json` |
 | Authentification | [Certificat client TLS](authentification.html) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.html) |
 {: .my-ig-table}
 
 ### En-têtes HTTP

@@ -39,6 +39,7 @@ La récupération s'effectue message par message :
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR` |
 | Format | HL7 MDM, dans une enveloppe XML |
 | Authentification | [Certificat client TLS](authentification.html) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.html) |
 {: .my-ig-table}
 
 #### En-têtes HTTP
@@ -114,6 +115,7 @@ curl -X GET "https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/BRIDGE/ETABLISSEMENT/CR/NomDuFichier` |
 | Format | XML (réponse) |
 | Authentification | [Certificat client TLS](authentification.html) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.html) |
 {: .my-ig-table}
 
 `NomDuFichier` est le nom indiqué dans l'élément `Content-disposition` de la réponse de récupération.

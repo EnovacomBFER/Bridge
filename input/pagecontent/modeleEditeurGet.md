@@ -28,6 +28,7 @@ sequenceDiagram
 | URL de recette | `https://eie-bridge-recette.nd.care/eai/request/fhir` |
 | Format | FHIR R4, JSON |
 | Authentification | [Certificat client TLS](authentification.html) |
+| Contrat et tests | [Explorateur d'API et collections de test](apiExplorer.html) |
 {: .my-ig-table}
 
 ### Exemple de requête

@@ -42,11 +42,11 @@ Ce document vise à expliciter la modélisation FHIR définie par Enovacom conce
 ### Construction du guide
 
 * L'onglet **Documentation générale** présente les ressources FHIR utilisées et le modèle FHIR adopté dans la solution Bridge.
-* L'onglet **Documentation des services API Editeurs** décrit les services destinés aux éditeurs.
-* L'onglet **Documentation des services API Etablissement** décrit les services destinés aux établissements.
+* L'onglet **API Éditeurs** décrit les services destinés aux éditeurs.
+* L'onglet **API Établissements** décrit les services destinés aux établissements.
 * La page [Authentification et règles communes](authentification.md), présente dans ces deux onglets, regroupe les certificats, l'en-tête `finess` et les codes de retour.
 * L'onglet **Ressources de conformité** décrit les différents profils et extensions utilisés.
-* L'onglet **Autres ressources** donne accès aux nouveautés du guide, au téléchargement du package des profils et aux spécifications FHIR R4 et FR Core.
+* L'onglet **Autres ressources** donne accès à l'[explorateur d'API et aux collections de test](apiExplorer.md), aux nouveautés du guide, au téléchargement du package des profils et aux spécifications FHIR R4 et FR Core.
 
 ### Standards utilisés
 
@@ -78,7 +78,7 @@ Les syntaxes retenues sont le JSON et le XML pour la représentation des ressour
   "name" : "EnovacomBridgeIG",
   "title" : "Guide D'implementation Bridge",
   "status" : "draft",
-  "date" : "2026-12-23T09:51:21+01:00",
+  "date" : "2026-12-23T10:19:56+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",
