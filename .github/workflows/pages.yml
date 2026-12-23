@@ -1,0 +1,71 @@
+# Publication GitHub Pages de l'IG Bridge
+#   - branche master  -> https://enovacombfer.github.io/Bridge/            (PROD)
+#   - branche preprod -> https://enovacombfer.github.io/Bridge/preprod/    (PRÉPROD)
+# Chaque push sur master ou preprod republie les deux versions ensemble.
+# Prérequis GitHub :
+#   1. Settings > Pages > Source = "GitHub Actions"
+#   2. Settings > Environments > github-pages > Deployment branches : autoriser master ET preprod
+
+name: Publication IG (prod + preprod)
+
+on:
+  push:
+    branches: [master, preprod]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Récupération de la PROD (master)
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: site
+
+      - name: Vérification de l'existence de la branche preprod
+        id: chk
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" preprod; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Branche preprod absente : seule la PROD est publiée."
+          fi
+
+      - name: Récupération de la PRÉPROD (preprod)
+        if: steps.chk.outputs.exists == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: preprod
+          path: site/preprod
+
+      - name: Marquage PRÉPROD (bandeau + noindex), prod non modifiée
+        if: steps.chk.outputs.exists == 'true'
+        run: |
+          find site/preprod -name '*.html' -print0 | xargs -0 -r sed -i \
+            -e 's|<head>|<head><meta name="robots" content="noindex, nofollow">|' \
+            -e 's|\(<body[^>]*>\)|\1<div style="position:sticky;top:0;z-index:9999;background:#c0392b;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;">PRÉPROD - version de travail, ne pas utiliser comme référence</div>|'
+
+      - name: Nettoyage
+        run: |
+          rm -rf site/.git site/.github site/preprod/.git site/preprod/.github
+          touch site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
