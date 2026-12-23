@@ -11,6 +11,7 @@ Cette page liste les évolutions du guide, de la plus récente à la plus ancien
 
 | | |
 | :--- | :--- |
+| Explorateur d'API (OpenAPI 3.1) et collections de test Postman, Bruno et Insomnia pour le bac à sable | [Explorateur d'API](apiExplorer.md) |
 | Nouveau service d'envoi des comptes rendus par les éditeurs | [Envoi des comptes rendus](modeleEditeurPostJSONCR.md) |
 | Nouveau service de récupération des comptes rendus par les établissements | [Récupération des comptes rendus](modeleEtabGetAndDeleteCR.md) |
 | Certificats, en-tête`finess`et codes de retour regroupés dans une page commune | [Authentification et règles communes](authentification.md) |

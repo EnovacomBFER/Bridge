@@ -11,6 +11,8 @@ Generic: line 0, col 0, Error - The link 'Location/2ea92154-b334-4812-9ae7-1a85d
 Generic: line 0, col 0, Error - The link 'Location/i5a89154-p264-4812-1ak7-1a85d344785p' for "Unité de responsabilité médicale" cannot be resolved (NOTFOUND)
 Generic: line 0, col 0, Error - The link 'Organization/2jg92146-b642-4ae2-71m7-4l8m2345ed4j' for "Etablissement de rattachement" cannot be resolved (NOTFOUND)
 Generic: line 0, col 0, Error - The link 'Organization/2862b0fc-a188-4b64-b950-7cdd8b3814f8' for "Organization/2862b0fc-a188-4b64-b950-7cdd8b3814f8" cannot be resolved (NOTFOUND)
+Generic: line 0, col 0, Info - The html source does not contain the publish box; this is recommended for publishing support (NOTFOUND)
+Generic: line 0, col 0, Warning - The <script> containing the javascript 'window.onload = func'... is illegal and not allowed on the HL7 ci-build - need to put the script in a  .js file in a trusted template if this IG is to build on the HL7 ci-build (if it is justified and needed) (INVALID)
 Generic: line 0, col 0, Error - The image source '../input/images-source/ModelisationMetierBridge.png' cannot be resolved (NOTFOUND)
 Generic: line 0, col 0, Warning - The HTML fragment 'ip-statements.xhtml' is not included anywhere in the produced implementation guide (NOTFOUND)
 Generic: line 0, col 0, Warning - An HTML fragment from the set [cross-version-analysis.xhtml, cross-version-analysis-inline.xhtml] is not included anywhere in the produced implementation guide (NOTFOUND)
@@ -128,5 +130,5 @@ C:\Users\bfernandez\Documents\IG\ig-bridge-main\ig-bridge-main\fsh-generated\res
 C:\Users\bfernandez\Documents\IG\ig-bridge-main\ig-bridge-main\fsh-generated\resources\StructureDefinition-practitioner-enovacom-bridge.json: line 1, col 126610, Info - The discriminator type 'pattern' is deprecated in R5+. For future compatibility, you could consider using type=value with a pattern[x] instead (if this is not an inherited slicing) (BUSINESSRULE)
 C:\Users\bfernandez\Documents\IG\ig-bridge-main\ig-bridge-main\fsh-generated\resources\StructureDefinition-practitioner-enovacom-bridge.json: line 0, col 0, Error - URL Mismatch https://enovacom.org/fhir/bridge/StructureDefinition/practitioner-enovacom-bridge vs https://enovacom.org/ig/fhir/bridge/StructureDefinition/enovacom-bridge-practitioner (BUSINESSRULE)
 
-err = 47, warn = 46, info = 23
+err = 47, warn = 47, info = 24
 IG Publisher Version: 2.2.3
