@@ -9,7 +9,7 @@
 | | |
 | :--- | :--- |
 | *Official URL*:https://enovacom.org/fhir/SearchParameter/patient-creation-date | *Version*:1.1.0 |
-| Active as of 2026-12-23 | *Computable Name*:creation-date |
+| Active as of 2026-12-22 | *Computable Name*:creation-date |
 
  
 Paramètre de recherche pour récupérer une ressource Patient par sa date de création. 
@@ -31,7 +31,7 @@ Paramètre de recherche pour récupérer une ressource Patient par sa date de cr
   "version" : "1.1.0",
   "name" : "creation-date",
   "status" : "active",
-  "date" : "2026-12-23T09:51:21+01:00",
+  "date" : "2026-12-22T11:51:50+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",

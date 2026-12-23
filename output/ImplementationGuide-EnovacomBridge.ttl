@@ -21,7 +21,7 @@
   fhir:name [ fhir:v "EnovacomBridgeIG"] ; # 
   fhir:title [ fhir:v "Guide D'implementation Bridge"] ; # 
   fhir:status [ fhir:v "draft"] ; # 
-  fhir:date [ fhir:v "2026-12-23T09:51:21+01:00"^^xsd:dateTime] ; # 
+  fhir:date [ fhir:v "2026-12-22T11:51:50+01:00"^^xsd:dateTime] ; # 
   fhir:publisher [ fhir:v "Enovacom"] ; # 
   fhir:contact ( [
      fhir:name [ fhir:v "Enovacom" ] ;
@@ -1820,25 +1820,6 @@
            fhir:l fhir:modeleEtabGetAndDeleteCR.html
          ] ;
          fhir:title [ fhir:v "Récupération des comptes rendus" ] ;
-         fhir:generation [ fhir:v "markdown" ]
-       ] [
-         fhir:extension ( [
-           fhir:url [
-             fhir:v "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name"^^xsd:anyURI ;
-             fhir:l <http://hl7.org/fhir/tools/StructureDefinition/ig-page-name>
-           ] ;
-           fhir:value [
-             a fhir:Url ;
-             fhir:v "apiExplorer.html"^^xsd:anyURI ;
-             fhir:l fhir:apiExplorer.html
-           ]
-         ] ) ;
-         fhir:name [
-           a fhir:Url ;
-           fhir:v "apiExplorer.html"^^xsd:anyURI ;
-           fhir:l fhir:apiExplorer.html
-         ] ;
-         fhir:title [ fhir:v "Explorateur d'API et collections de test" ] ;
          fhir:generation [ fhir:v "markdown" ]
        ] [
          fhir:extension ( [

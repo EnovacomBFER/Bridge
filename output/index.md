@@ -8,7 +8,7 @@
 | | |
 | :--- | :--- |
 | *Official URL*:https://enovacom.org/fhir/bridge/ImplementationGuide/EnovacomBridge | *Version*:1.1.0 |
-| Draft as of 2026-12-23 | *Computable Name*:EnovacomBridgeIG |
+| Draft as of 2026-12-22 | *Computable Name*:EnovacomBridgeIG |
 
 ### Introduction
 
@@ -78,7 +78,7 @@ Les syntaxes retenues sont le JSON et le XML pour la représentation des ressour
   "name" : "EnovacomBridgeIG",
   "title" : "Guide D'implementation Bridge",
   "status" : "draft",
-  "date" : "2026-12-23T09:51:21+01:00",
+  "date" : "2026-12-22T11:51:50+01:00",
   "publisher" : "Enovacom",
   "contact" : [{
     "name" : "Enovacom",
@@ -948,15 +948,6 @@ Les syntaxes retenues sont le JSON et le XML pour la représentation des ressour
         }],
         "nameUrl" : "modeleEtabGetAndDeleteCR.html",
         "title" : "Récupération des comptes rendus",
-        "generation" : "markdown"
-      },
-      {
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/tools/StructureDefinition/ig-page-name",
-          "valueUrl" : "apiExplorer.html"
-        }],
-        "nameUrl" : "apiExplorer.html",
-        "title" : "Explorateur d'API et collections de test",
         "generation" : "markdown"
       },
       {
